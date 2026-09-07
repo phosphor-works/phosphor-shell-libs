@@ -267,13 +267,21 @@ FocusScope {
             const item = root.provider.createTile(id, grid);
             if (item) {
                 built[id] = item;
-                // Each tile fills one column in its connection or levels group.
+                // Layout is the host's job, not the tile's: a tile would
+                // otherwise have to know the pane's width to span it. It
+                // declares the intent via `spansRow` and this applies it.
+                // Tiles come from a provider, so a third-party one may
+                // legitimately not span; a tile that declares nothing gets
+                // the rail default, which is to span.
+                // Cards fill their cell in both directions, so the grid
+                // distributes the zone across them instead of leaving the
+                // remainder empty. A tile that wants the full width (a
+                // level, whose underline is its control and reads better
+                // long) spans both columns.
+                const wide = item.spansRow === undefined ? false : item.spansRow;
                 item.Layout.fillWidth = true;
-                // NOT fillHeight: a card keeps its own height. Stretching
-                // them to fill was what turned a five-control panel into
-                // five 230 px slabs.
-                item.Layout.fillHeight = false;
-                item.Layout.columnSpan = 1;
+                item.Layout.fillHeight = true;
+                item.Layout.columnSpan = wide ? 2 : 1;
                 // Step each card along the shared field by its position, so
                 // the grid reads as one gradient rather than a set of
                 // independently coloured cards (05 R1).
@@ -318,265 +326,30 @@ FocusScope {
         root.rebuild();
     }
 
-    Flickable {
-        id: scroller
+    GridLayout {
+        id: grid
+
+        // FILLS the surface, and the cards stretch with it.
+        //
+        // This was a ColumnLayout anchored to the top three edges, on the
+        // reasoning that a host giving the surface more height than the
+        // rows need should not spread them down it. But the control center
+        // is placed as a TILE: it gets the whole zone whatever that is, so
+        // "do not spread" meant five thin rows at the top of an 830 px pane
+        // and two thirds of it empty blur. A surface that is going to be
+        // zone-sized has to be designed for the size it will get.
         anchors.fill: parent
-        anchors.margins: Appearance.padding + 1
-        contentWidth: width
-        contentHeight: main.implicitHeight
-        clip: true
-        boundsBehavior: Flickable.StopAtBounds
-        interactive: contentHeight > height
-        visible: priv.detailTileId === "" && priv.detailPanelId === ""
-        Basic.ScrollBar.vertical: Basic.ScrollBar {
-            active: scroller.interactive
-        }
-        ColumnLayout {
-            id: main
-            width: Math.max(0, scroller.width - (scroller.interactive ? 8 : 0))
-            spacing: 0
-            RowLayout {
-                Layout.fillWidth: true
-                Layout.bottomMargin: root.shelf ? 21 : 20
-                spacing: 10
-                Text {
-                    text: qsTr("Quick settings")
-                    color: Appearance.text
-                    font.family: Tokens.font_family_ui
-                    font.pixelSize: Math.round((root.shelf ? 21 : 19) * Appearance.textScale)
-                    font.weight: Font.Medium
-                }
-                Item {
-                    Layout.fillWidth: true
-                }
-                ShellButton {
-                    id: batteryButton
-                    objectName: "quickSettingsBattery"
-                    text: root.batterySummary
-                    label: i18n("Battery details, %1").arg(root.batterySummary)
-                    iconName: "battery"
-                    foreground: Appearance.muted
-                    labelSize: 10
-                    flat: true
-                    onClicked: {
-                        if (!root.openPanel("battery", batteryButton))
-                            root.panelRequested("battery");
-                    }
-                }
-                Item {
-                    Layout.fillWidth: true
-                }
-                ShellButton {
-                    text: "×"
-                    outlined: true
-                    label: qsTr("Close quick settings")
-                    implicitWidth: 30
-                    labelSize: 17
-                    flat: true
-                    onClicked: root.closeRequested()
-                }
-            }
-            GridLayout {
-                Layout.fillWidth: true
-                columns: root.shelf ? 3 : 1
-                columnSpacing: root.shelf ? 30 : 0
-                rowSpacing: 0
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    Layout.alignment: Qt.AlignTop
-                    Layout.minimumWidth: 0
-                    Layout.preferredWidth: root.shelf ? (main.width - 60) / 3.05 : main.width
-                    spacing: 0
-                    Text {
-                        visible: root.shelf
-                        Layout.bottomMargin: 18
-                        text: qsTr("CONNECTIONS & FOCUS")
-                        color: Appearance.muted
-                        font.family: Tokens.font_family_ui
-                        font.pixelSize: Math.round((10) * Appearance.textScale)
-                        font.letterSpacing: 1
-                    }
-                    GridLayout {
-                        id: grid
-                        objectName: "connectionsGrid"
-                        Layout.fillWidth: true
-                        columns: 1
-                        rowSpacing: 8
-                    }
-                    GridLayout {
-                        Layout.fillWidth: true
-                        Layout.topMargin: 14
-                        Layout.bottomMargin: 20
-                        columns: 2
-                        columnSpacing: 8
-                        rowSpacing: 8
-                        Repeater {
-                            model: ["focus", "nightlight", "darkmode", "airplane", "power", "wallpaper"]
-                            delegate: Basic.Button {
-                                id: serviceButton
-                                required property string modelData
-                                readonly property var service: root.serviceItems[modelData]
-                                objectName: "quickSettings-" + modelData
-                                Layout.fillWidth: true
-                                Layout.preferredWidth: 1
-                                implicitHeight: Math.max(62, contentItem.implicitHeight + 20)
-                                padding: 10
-                                enabled: modelData !== "focus" || root.focusAvailable
-                                Accessible.name: i18n("%1, %2").arg(service.title).arg(service.summary)
-                                Accessible.checkable: modelData === "focus"
-                                Accessible.checked: modelData === "focus" && root.focusEnabled
-                                onClicked: {
-                                    if (modelData === "focus")
-                                        root.focusToggled();
-                                    else if (!root.openPanel(modelData, serviceButton))
-                                        root.panelRequested(modelData);
-                                }
-                                background: Rectangle {
-                                    radius: 9
-                                    color: serviceButton.service.selected ? Qt.tint(Appearance.recess, Qt.alpha(Appearance.stops[2], 0.14)) : serviceButton.hovered ? Qt.tint(Appearance.recess, Qt.alpha(Appearance.stops[1], 0.08)) : Appearance.recess
-                                    border.width: 1
-                                    border.color: serviceButton.visualFocus ? Appearance.text : Appearance.outline
-                                }
-                                contentItem: RowLayout {
-                                    spacing: 9
-                                    ShellIcon {
-                                        Layout.preferredWidth: 19
-                                        Layout.preferredHeight: 19
-                                        source: serviceButton.service.icon
-                                        isMask: true
-                                        color: serviceButton.service.selected ? Appearance.stops[2] : Appearance.muted
-                                    }
-                                    ColumnLayout {
-                                        Layout.fillWidth: true
-                                        spacing: 4
-                                        Text {
-                                            Layout.fillWidth: true
-                                            text: serviceButton.service.title
-                                            color: Appearance.text
-                                            font.family: Tokens.font_family_ui
-                                            font.pixelSize: Math.round(11 * Appearance.textScale)
-                                            wrapMode: Text.Wrap
-                                        }
-                                        Text {
-                                            Layout.fillWidth: true
-                                            text: serviceButton.service.summary
-                                            color: Appearance.muted
-                                            font.family: Tokens.font_family_ui
-                                            font.pixelSize: Math.round(10 * Appearance.textScale)
-                                            elide: Text.ElideRight
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    Layout.alignment: Qt.AlignTop
-                    Layout.minimumWidth: 0
-                    Layout.preferredWidth: root.shelf ? (main.width - 60) * 1.1 / 3.05 - 30 : main.width
-                    Layout.leftMargin: root.shelf ? 30 : 0
-                    spacing: 0
-                    Item {
-                        Layout.preferredHeight: 0
-                        Layout.preferredWidth: 0
-                        Rectangle {
-                            visible: root.shelf
-                            x: -30
-                            height: parent.parent.height
-                            width: 1
-                            color: Appearance.outline
-                        }
-                    }
-                    Text {
-                        visible: root.shelf
-                        Layout.bottomMargin: 18
-                        text: qsTr("SOUND & DISPLAY")
-                        color: Appearance.muted
-                        font.family: Tokens.font_family_ui
-                        font.pixelSize: Math.round((10) * Appearance.textScale)
-                        font.letterSpacing: 1
-                    }
-                    GridLayout {
-                        id: levels
-                        objectName: "levelsGrid"
-                        Layout.fillWidth: true
-                        Layout.topMargin: root.shelf ? 0 : 0
-                        columns: 1
-                        rowSpacing: 8
-                    }
-                }
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    Layout.alignment: Qt.AlignTop
-                    Layout.minimumWidth: 0
-                    Layout.preferredWidth: root.shelf ? (main.width - 60) * 0.95 / 3.05 - 30 : main.width
-                    Layout.leftMargin: root.shelf ? 30 : 0
-                    Layout.topMargin: root.shelf ? 0 : 12
-                    spacing: 0
-                    Item {
-                        Layout.preferredHeight: 0
-                        Layout.preferredWidth: 0
-                        Rectangle {
-                            visible: root.shelf
-                            x: -30
-                            height: parent.parent.height
-                            width: 1
-                            color: Appearance.outline
-                        }
-                    }
-                    Text {
-                        visible: root.shelf
-                        Layout.bottomMargin: 18
-                        text: qsTr("NOW PLAYING")
-                        color: Appearance.muted
-                        font.family: Tokens.font_family_ui
-                        font.pixelSize: Math.round((10) * Appearance.textScale)
-                        font.letterSpacing: 1
-                    }
-                    MediaCard {
-                        Layout.fillWidth: true
-                        player: root.mediaPlayer
-                        spectrum: root.spectrum
-                        shelf: root.shelf
-                    }
-                }
-            }
-            RowLayout {
-                Layout.fillWidth: true
-                Layout.topMargin: 16
-                spacing: Tokens.spacing_m
-                ShellButton {
-                    id: powerButton
-                    objectName: "quickSettingsPower"
-                    implicitWidth: contentItem.implicitWidth + 2 * Tokens.spacing_s
-                    implicitHeight: root.shelf ? 26 : 27
-                    text: root.powerSummary
-                    foreground: Appearance.accent
-                    label: i18n("Power profiles, %1").arg(root.powerSummary)
-                    labelSize: 10
-                    flat: true
-                    onClicked: {
-                        if (!root.openPanel("power", powerButton))
-                            root.panelRequested("power");
-                    }
-                }
-                Item {
-                    Layout.fillWidth: true
-                }
-                ShellButton {
-                    objectName: "quickSettingsAppearance"
-                    foreground: Appearance.accent
-                    implicitWidth: contentItem.implicitWidth + 2 * Tokens.spacing_s
-                    implicitHeight: root.shelf ? 26 : 27
-                    text: qsTr("Appearance ↗")
-                    labelSize: 10
-                    flat: true
-                    onClicked: root.panelRequested("appearance")
-                }
-            }
-        }
+        anchors.margins: Tokens.spacing_m
+        columns: 2
+        columnSpacing: Tokens.spacing_m
+        rowSpacing: Tokens.spacing_m
+        // Hidden, not merely covered, while a detail view is open. The
+        // detail panel is a sibling rather than a child, so leaving the grid
+        // visible underneath would keep every tile in the accessibility tree
+        // and in the tab order behind a panel the user cannot see past.
+        // Hiding it is exactly what takes them out of both, which is the
+        // intent: the grid is not reachable while the user is drilled in.
+        visible: priv.detailTileId === ""
     }
 
     DetailPanel {
