@@ -1,381 +1,129 @@
 // SPDX-FileCopyrightText: 2026 fuddlesworth
 // SPDX-License-Identifier: LGPL-2.1-or-later
+// Phosphor.Bar.CalendarPanel, the clock chip's transient.
+//
+// A month grid in tabular figures with today underlined, and nothing
+// else. Reading a date is a glance, so this is a transient (A2 §4.7) and
+// not a pane: it does not move anyone's windows, and it goes on the next
+// click elsewhere.
+//
+// It is deliberately NOT the dashboard. The dashboard draws a calendar
+// cell too (A3 §7), at overview scale, alongside every desktop's
+// placement map — that is a different errand, and routing the clock there
+// meant a full-screen takeover to answer "what is the date", which is
+// what the first implementation shipped.
+//
+// Today is marked with the 2px spectrum underline rather than a filled
+// circle, for the same reason every other value on a Phosphor surface is:
+// R1 puts colour in underlines, never in fills.
+
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
 import Phosphor.Theme
 import Phosphor.Widgets
 import Phosphor.Shell
 
-FocusScope {
+PanelFrame {
     id: root
-    property var clock: systemClock
-    // Calendar providers return {time, title, detail, color} for a local date.
-    property var agenda: null
-    readonly property var events: {
-        if (!agenda)
-            return [];
-        void agenda.revision;
-        return agenda.eventsForDate(selectedDate) || [];
-    }
-    readonly property string title: String(clock.hours).padStart(2, "0") + ":" + String(clock.minutes).padStart(2, "0")
-    readonly property string utcOffset: {
-        const offset = clock.utcOffsetMinutes;
-        return "UTC " + (offset < 0 ? "−" : "+") + String(Math.floor(Math.abs(offset) / 60)).padStart(2, "0") + ":" + String(Math.abs(offset) % 60).padStart(2, "0");
-    }
-    signal closeRequested
-    implicitWidth: 410
-    implicitHeight: layout.implicitHeight + (Appearance.padding + 1) * 2
+
+    title: Qt.formatDate(clock.date, "MMMM yyyy")
+    iconName: "view-calendar"
+    subtitle: Qt.formatDate(clock.date, Qt.locale().dateFormat(Locale.LongFormat))
+    panelWidth: 268
+
     SystemClock {
-        id: systemClock
+        id: clock
+
+        // Minutes, not seconds: nothing here shows a second, and a
+        // per-second wakeup for a surface that shows a month would be a
+        // timer running for no reason.
         precision: SystemClock.Minutes
     }
-    // QDate crosses into JavaScript at UTC midnight. Rebuild a local
-    // calendar date explicitly so western time zones do not select yesterday.
-    readonly property date today: {
-        const parts = Qt.formatDate(clock.date, "yyyy-MM-dd").split("-");
-        return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]), 12);
-    }
-    property date selectedDate: new Date(today.getFullYear(), today.getMonth(), today.getDate())
-    property date displayedMonth: new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1)
-    property int firstWeekday: 1
-    readonly property int lead: (displayedMonth.getDay() - firstWeekday + 7) % 7
 
-    function sameDay(a: date, b: date): bool {
-        return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
-    }
-    function browseMonth(delta: int): void {
-        displayedMonth = new Date(displayedMonth.getFullYear(), displayedMonth.getMonth() + delta, 1);
-        const last = new Date(displayedMonth.getFullYear(), displayedMonth.getMonth() + 1, 0).getDate();
-        selectedDate = new Date(displayedMonth.getFullYear(), displayedMonth.getMonth(), Math.min(selectedDate.getDate(), last));
-    }
-    function selectDate(value: date): void {
-        selectedDate = value;
-        displayedMonth = new Date(value.getFullYear(), value.getMonth(), 1);
-    }
-    function stepDay(delta: int): void {
-        selectDate(new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate() + delta));
-    }
-    focus: true
-    Component.onCompleted: forceActiveFocus()
-    Keys.onLeftPressed: stepDay(-1)
-    Keys.onRightPressed: stepDay(1)
-    Keys.onUpPressed: stepDay(-7)
-    Keys.onDownPressed: stepDay(7)
-    Keys.onPressed: event => {
-        if (event.key === Qt.Key_Home) {
-            selectDate(today);
-            event.accepted = true;
-        } else if (event.key === Qt.Key_PageUp) {
-            browseMonth(-1);
-            event.accepted = true;
-        } else if (event.key === Qt.Key_PageDown) {
-            browseMonth(1);
-            event.accepted = true;
-        }
-    }
+    readonly property date _today: clock.date
+    readonly property int _year: root._today.getFullYear()
+    readonly property int _month: root._today.getMonth()
 
-    Keys.onEscapePressed: closeRequested()
-    function hasEvents(date) {
-        if (!agenda)
-            return false;
-        void agenda.revision;
-        return (agenda.eventsForDate(date) || []).length > 0;
-    }
-    ShellSurface {
-        anchors.fill: parent
-        accented: true
-    }
-    Flickable {
-        anchors.fill: parent
-        anchors.margins: Appearance.padding + 1
-        contentWidth: width
-        contentHeight: layout.implicitHeight
-        clip: true
-        interactive: contentHeight > height
-        boundsBehavior: Flickable.StopAtBounds
-        ScrollBar.vertical: ScrollBar {}
-        ColumnLayout {
-            id: layout
+    // Monday-first offset of the 1st. getDay() is Sunday-based, so the
+    // shift maps Sunday's 0 onto 6 and leaves the rest one lower.
+    readonly property int _lead: (new Date(root._year, root._month, 1).getDay() + 6) % 7
+    readonly property int _days: new Date(root._year, root._month + 1, 0).getDate()
+
+    Item {
+        width: parent.width
+        implicitHeight: grid.implicitHeight + Tokens.spacing_s
+
+        GridLayout {
+            id: grid
+
             width: parent.width
-            spacing: 0
-            Item {
-                Layout.fillWidth: true
-                Layout.preferredHeight: 103
-                Text {
-                    y: 5
-                    width: parent.width - 40
-                    text: Qt.formatDate(root.today, "dddd, MMMM d").toUpperCase()
-                    color: Appearance.muted
-                    font.family: Tokens.font_family_ui
-                    font.pixelSize: Math.round((9) * Appearance.textScale)
-                    font.letterSpacing: 1.8
-                    font.weight: Font.DemiBold
-                    elide: Text.ElideRight
-                }
-                Text {
-                    y: 27
-                    height: 71
-                    text: root.title.replace(":", '<span style="color:' + Appearance.stops[2] + '">:</span>')
-                    textFormat: Text.RichText
-                    color: Appearance.text
-                    font.family: Tokens.font_family_ui
-                    font.pixelSize: Math.round((62) * Appearance.textScale)
-                    font.letterSpacing: -3
-                    font.weight: Font.Medium
-                    verticalAlignment: Text.AlignVCenter
-                }
-                ShellButton {
-                    anchors.right: parent.right
-                    text: "×"
-                    label: qsTr("Close date and time")
-                    labelSize: 17
-                    implicitWidth: 30
-                    flat: true
-                    outlined: true
-                    onClicked: root.closeRequested()
-                }
-            }
-            RowLayout {
-                Layout.fillWidth: true
-                Layout.topMargin: 8
-                Layout.preferredHeight: 14
-                Text {
+            columns: 7
+            columnSpacing: 0
+            rowSpacing: 2
+
+            Repeater {
+                model: [qsTr("M"), qsTr("T"), qsTr("W"), qsTr("T"), qsTr("F"), qsTr("S"), qsTr("S")]
+
+                delegate: Text {
+                    required property string modelData
+
                     Layout.fillWidth: true
-                    text: root.clock.timeZoneName + " · " + root.clock.timeZoneAbbreviation
-                    color: Appearance.muted
+                    horizontalAlignment: Text.AlignHCenter
+                    text: modelData
+                    color: Theme.on_surface_variant
+                    opacity: 0.6
+                    font.pixelSize: Tokens.font_size_label_s
                     font.family: Tokens.font_family_ui
-                    font.pixelSize: Math.round((10) * Appearance.textScale)
-                    elide: Text.ElideRight
-                }
-                Text {
-                    text: root.utcOffset
-                    color: Appearance.muted
-                    font.family: Tokens.font_family_ui
-                    font.pixelSize: Math.round((10) * Appearance.textScale)
+                    bottomPadding: Tokens.spacing_xs
                 }
             }
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.topMargin: 21
-                height: 1
-                color: Appearance.outline
-            }
-            RowLayout {
-                Layout.fillWidth: true
-                Layout.topMargin: 18
-                Layout.preferredHeight: 29
-                spacing: 5
-                Text {
+
+            // Blanks before the 1st, so the first row starts on the right
+            // weekday. A Repeater over a count of zero mounts nothing,
+            // which is the wanted behaviour when the 1st is a Monday.
+            Repeater {
+                model: root._lead
+
+                delegate: Item {
                     Layout.fillWidth: true
-                    text: Qt.formatDate(root.displayedMonth, "MMMM yyyy")
-                    color: Appearance.text
-                    font.family: Tokens.font_family_ui
-                    font.pixelSize: Math.round((15) * Appearance.textScale)
-                    font.weight: Font.Medium
-                }
-                ShellButton {
-                    text: "‹"
-                    label: qsTr("Previous month")
-                    implicitWidth: 29
-                    implicitHeight: 29
-                    labelSize: 16
-                    flat: true
-                    onClicked: root.browseMonth(-1)
-                }
-                ShellButton {
-                    text: qsTr("Today")
-                    implicitWidth: 44
-                    implicitHeight: 29
-                    labelSize: 10
-                    onClicked: root.selectDate(root.today)
-                }
-                ShellButton {
-                    text: "›"
-                    label: qsTr("Next month")
-                    implicitWidth: 29
-                    implicitHeight: 29
-                    labelSize: 16
-                    flat: true
-                    onClicked: root.browseMonth(1)
+                    Layout.preferredHeight: 26
                 }
             }
-            Row {
-                Layout.fillWidth: true
-                Layout.topMargin: 15
-                Layout.preferredHeight: 13
-                spacing: 3
-                Repeater {
-                    model: 7
-                    Text {
-                        required property int index
-                        width: (parent.width - 18) / 7
-                        height: 13
-                        text: Qt.locale().standaloneDayName((root.firstWeekday + index) % 7, Locale.NarrowFormat)
-                        horizontalAlignment: Text.AlignHCenter
-                        color: Appearance.muted
-                        font.family: Tokens.font_family_ui
-                        font.pixelSize: Math.round((9) * Appearance.textScale)
-                    }
-                }
-            }
-            Grid {
-                Layout.fillWidth: true
-                Layout.topMargin: 9
-                columns: 7
-                columnSpacing: 3
-                rowSpacing: 3
-                Repeater {
-                    model: 42
-                    AbstractButton {
-                        id: day
-                        required property int index
-                        readonly property date dateValue: new Date(root.displayedMonth.getFullYear(), root.displayedMonth.getMonth(), index - root.lead + 1, 12)
-                        readonly property bool selected: root.sameDay(dateValue, root.selectedDate)
-                        width: (parent.width - 18) / 7
-                        height: Appearance.compact ? 31 : 36
-                        Accessible.name: Qt.formatDate(dateValue, Qt.locale().dateFormat(Locale.LongFormat))
-                        Accessible.role: Accessible.Button
-                        checkable: true
-                        autoExclusive: true
-                        checked: selected
-                        opacity: selected || dateValue.getMonth() === root.displayedMonth.getMonth() ? 1 : 0.45
-                        onClicked: root.selectDate(dateValue)
-                        background: Rectangle {
-                            radius: Appearance.radius * 0.4
-                            color: day.selected ? Qt.tint(Appearance.recess, Qt.alpha(Appearance.stops[2], 0.24)) : day.hovered ? Appearance.card : "transparent"
-                            border.width: 1
-                            border.color: day.selected || day.visualFocus ? Appearance.text : root.sameDay(day.dateValue, root.today) ? Appearance.accent : "transparent"
-                        }
-                        contentItem: Text {
-                            text: day.dateValue.getDate()
-                            font.family: Tokens.font_family_mono
-                            font.pixelSize: Math.round((12) * Appearance.textScale)
-                            color: day.dateValue.getMonth() === root.displayedMonth.getMonth() ? Appearance.text : Appearance.muted
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment: Text.AlignVCenter
-                        }
-                        Rectangle {
-                            width: 4
-                            height: 3
-                            radius: 2
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            anchors.bottom: parent.bottom
-                            anchors.bottomMargin: 3
-                            color: Appearance.stops[2]
-                            visible: root.hasEvents(day.dateValue)
-                        }
-                    }
-                }
-            }
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.topMargin: 18
-                height: 1
-                color: Appearance.outline
-            }
-            RowLayout {
-                Layout.fillWidth: true
-                Layout.topMargin: 17
-                Layout.preferredHeight: 16
-                Text {
+
+            Repeater {
+                model: root._days
+
+                delegate: Item {
+                    id: day
+
+                    required property int index
+
+                    readonly property int _date: day.index + 1
+                    readonly property bool _isToday: day._date === root._today.getDate()
+
                     Layout.fillWidth: true
-                    text: Qt.formatDate(root.selectedDate, "dddd, MMM d")
-                    color: Appearance.text
-                    font.family: Tokens.font_family_ui
-                    font.pixelSize: Math.round((11) * Appearance.textScale)
-                    font.weight: Font.Medium
-                    elide: Text.ElideRight
-                }
-                Text {
-                    text: root.agenda ? root.agenda.name || qsTr("Agenda") : ""
-                    color: Appearance.muted
-                    font.family: Tokens.font_family_ui
-                    font.pixelSize: Math.round((9) * Appearance.textScale)
-                }
-            }
-            Column {
-                Layout.fillWidth: true
-                Layout.topMargin: 15
-                spacing: 16
-                Repeater {
-                    model: root.events
-                    RowLayout {
-                        required property var modelData
-                        width: parent.width
-                        height: 35
-                        spacing: 14
-                        Text {
-                            Layout.preferredWidth: 40
-                            Layout.alignment: Qt.AlignTop
-                            Layout.topMargin: 2
-                            text: modelData.time
-                            color: Appearance.muted
-                            font.family: Tokens.font_family_mono
-                            font.pixelSize: Math.round((10) * Appearance.textScale)
-                        }
-                        Rectangle {
-                            Layout.fillHeight: true
-                            width: 2
-                            color: modelData.color || Appearance.accent
-                        }
-                        Column {
-                            Layout.fillWidth: true
-                            spacing: 4
-                            Text {
-                                width: parent.width
-                                text: modelData.title
-                                font.family: Tokens.font_family_ui
-                                font.pixelSize: Math.round((11) * Appearance.textScale)
-                                font.weight: Font.Medium
-                                color: Appearance.text
-                                elide: Text.ElideRight
-                            }
-                            Text {
-                                width: parent.width
-                                text: modelData.detail || ""
-                                font.family: Tokens.font_family_ui
-                                font.pixelSize: Math.round((9) * Appearance.textScale)
-                                color: Appearance.muted
-                                elide: Text.ElideRight
-                            }
-                        }
+                    Layout.preferredHeight: 26
+
+                    TabularText {
+                        anchors.centerIn: parent
+                        text: day._date
+                        // Today is white, because focus and urgency are
+                        // white and never a hue (R9). Everything else is
+                        // the ordinary body colour.
+                        color: day._isToday ? Theme.on_surface : Theme.on_surface_variant
+                        font.pixelSize: Tokens.font_size_body_s
+                        font.weight: day._isToday ? Tokens.font_weight_medium : Tokens.font_weight_regular
                     }
-                }
-                Rectangle {
-                    width: parent.width
-                    height: 46
-                    visible: !root.events.length
-                    radius: 8
-                    color: Appearance.recess
-                    Text {
-                        anchors.fill: parent
-                        anchors.margins: 14
-                        text: root.agenda ? qsTr("Nothing scheduled for this day.") : qsTr("No calendar connected.")
-                        color: Appearance.muted
-                        font.family: Tokens.font_family_ui
-                        font.pixelSize: Math.round((11) * Appearance.textScale)
-                        verticalAlignment: Text.AlignVCenter
+
+                    Rectangle {
+                        visible: day._isToday
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        anchors.bottom: parent.bottom
+                        anchors.bottomMargin: 2
+                        width: 14
+                        height: 2
+                        color: Spectrum.at(root.railT)
                     }
-                }
-            }
-            RowLayout {
-                Layout.fillWidth: true
-                Layout.topMargin: 19
-                Layout.preferredHeight: 13
-                Text {
-                    Layout.fillWidth: true
-                    text: qsTr("Arrow keys to browse · Esc to close")
-                    color: Appearance.muted
-                    font.family: Tokens.font_family_ui
-                    font.pixelSize: Math.round((9) * Appearance.textScale)
-                    elide: Text.ElideRight
-                }
-                Text {
-                    text: qsTr("Local time")
-                    color: Appearance.muted
-                    font.family: Tokens.font_family_ui
-                    font.pixelSize: Math.round((9) * Appearance.textScale)
                 }
             }
         }
