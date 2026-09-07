@@ -46,60 +46,6 @@ FocusScope {
     /// A card asked for a full view that lives outside this surface (a bar
     /// panel). Carries the bar-widget id, for the host to open.
     signal panelRequested(string panelId)
-    signal closeRequested
-    signal focusToggled
-    signal nightLightToggled
-    property bool focusEnabled: false
-    property bool focusAvailable: true
-    property bool nightLightEnabled: false
-    property bool nightLightAvailable: false
-    property string batterySummary: ""
-    property string powerSummary: ""
-    property string notificationSummary: ""
-    property string nightLightSummary: nightLightAvailable ? (nightLightEnabled ? i18n("On") : i18n("Off")) : i18n("Unavailable")
-    property string darkModeSummary: ""
-    property string airplaneSummary: ""
-    property string wallpaperSummary: ""
-    property bool darkModeEnabled: false
-    property bool airplaneEnabled: false
-    readonly property var serviceItems: ({
-            focus: {
-                title: i18n("Focus"),
-                summary: root.focusEnabled ? i18n("On") : i18n("Off"),
-                icon: "notifications-disabled",
-                selected: root.focusEnabled
-            },
-            nightlight: {
-                title: i18n("Night light"),
-                summary: root.nightLightSummary,
-                icon: "brightness-high",
-                selected: root.nightLightEnabled
-            },
-            darkmode: {
-                title: i18n("Dark mode"),
-                summary: root.darkModeSummary,
-                icon: "weather-clear-night",
-                selected: root.darkModeEnabled
-            },
-            airplane: {
-                title: i18n("Airplane mode"),
-                summary: root.airplaneSummary,
-                icon: "flightmode-on",
-                selected: root.airplaneEnabled
-            },
-            power: {
-                title: i18n("Power profiles"),
-                summary: root.powerSummary,
-                icon: "speedometer",
-                selected: false
-            },
-            wallpaper: {
-                title: i18n("Wallpaper"),
-                summary: root.wallpaperSummary,
-                icon: "preferences-desktop-wallpaper",
-                selected: false
-            }
-        })
 
     signal detailOpened(string tileId)
     signal detailClosed(string tileId)
@@ -306,7 +252,7 @@ FocusScope {
                     // in the same place.
                     const panelId = item.detailPanelId === undefined ? "" : item.detailPanelId;
                     item.detailRequested.connect(function () {
-                        if (panelId !== "" && !root.detailPanels[panelId])
+                        if (panelId !== "")
                             root.panelRequested(panelId);
                         else
                             root.openDetail(id);
