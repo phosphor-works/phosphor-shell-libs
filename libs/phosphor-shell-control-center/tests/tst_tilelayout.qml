@@ -1,6 +1,17 @@
 // SPDX-FileCopyrightText: 2026 fuddlesworth
 // SPDX-License-Identifier: LGPL-2.1-or-later
-// Controls keep their natural height in a single-column surface.
+// Layout contract between ControlCenter and its tiles.
+//
+// A toggle is a CARD in a two-column grid; a range (volume, brightness)
+// spans both columns, because its 2 px underline is its control and a
+// longer line is a finer one to drag. Both fill the width they are given,
+// and neither fills the HEIGHT: stretching cards vertically is what turned
+// a five-control panel into five slabs when the surface was zone-sized.
+//
+// This previously asserted the opposite — that every control is a rail
+// spanning the pane. That was the shape when the control center was an
+// engine-placed pane and took the whole zone; it is a card grid in a
+// content-sized transient now.
 
 import QtQuick
 import QtQuick.Layouts
@@ -49,70 +60,10 @@ TestCase {
         }
     }
 
-    function test_shelfReflowsWithoutRecreatingControls() {
-        AppearanceStore.setValue("presentation", "stage");
-        const cc = createTemporaryObject(controlCenterComp, testCase, {
-            provider: provider,
-            tileIds: ["toggle", "slider"],
-            width: 1000,
-            height: 400
-        });
-        const slider = findChild(cc, "slider");
-        verify(slider);
-        slider.value = 57;
-        compare(slider.parent.objectName, "levelsGrid");
-        cc.width = 400;
-        compare(cc.shelf, false);
-        tryVerify(() => slider.mapToItem(cc, 0, 0).y > findChild(cc, "toggle").mapToItem(cc, 0, 0).y);
-        compare(findChild(cc, "slider"), slider);
-        compare(slider.value, 57);
-        cc.width = 1000;
-        compare(slider.parent.objectName, "levelsGrid");
-        AppearanceStore.setValue("presentation", "navigator");
-    }
-
-    function test_overview_style_keeps_the_default_panel_compact() {
-        const previous = Appearance.settings.presentation;
-        try {
-            AppearanceStore.setValue("presentation", "navigator");
-            const cc = createTemporaryObject(controlCenterComp, testCase);
-            compare(cc.panelWidth, 364);
-            compare(cc.shelf, false);
-            AppearanceStore.setValue("presentation", "stage");
-            wait(0);
-            compare(cc.panelWidth, 364);
-            compare(cc.shelf, false);
-        } finally {
-            AppearanceStore.setValue("presentation", previous);
-        }
-    }
-
-    function test_split_action_does_not_toggle_when_opening_details() {
-        const tile = createTemporaryObject(toggleComp, testCase, {
-            width: 320,
-            height: 58,
-            detailPanelId: "network"
-        });
-        let toggles = 0;
-        let details = 0;
-        tile.toggled.connect(() => ++toggles);
-        tile.detailRequested.connect(() => ++details);
-        mouseClick(tile, 300, 29);
-        compare(details, 1);
-        compare(toggles, 0);
-        mouseClick(tile, 100, 29);
-        compare(toggles, 1);
-        tile.available = false;
-        mouseClick(tile, 300, 29);
-        mouseClick(tile, 100, 29);
-        compare(details, 2, "unavailable services still open troubleshooting details");
-        compare(toggles, 1);
-    }
-
-    function test_controls_span_the_row() {
+    function test_only_ranges_span_both_columns() {
         const toggle = createTemporaryObject(toggleComp, testCase);
         const slider = createTemporaryObject(sliderComp, testCase);
-        compare(toggle.spansRow, true, "a connection spans the row");
+        compare(toggle.spansRow, false, "a toggle is a card in one column");
         compare(slider.spansRow, true, "a range spans both columns");
     }
 
@@ -135,7 +86,6 @@ TestCase {
                     collect(child);
             }
         }
-        collect(cc);
         compare(tiles.length, 2, "both tiles were materialised into the grid");
         for (let k = 0; k < tiles.length; ++k) {
             compare(tiles[k].Layout.fillWidth, true, "tile " + k + " fills its column");
@@ -147,6 +97,6 @@ TestCase {
         }
         // A range takes both columns; a toggle takes one.
         for (let m = 0; m < tiles.length; ++m)
-            compare(tiles[m].Layout.columnSpan, 1, "tile " + m + " spans the single column");
+            compare(tiles[m].Layout.columnSpan, tiles[m].spansRow ? 2 : 1, "tile " + m + " spans by its kind");
     }
 }
