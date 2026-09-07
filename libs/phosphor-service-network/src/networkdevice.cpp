@@ -6,7 +6,6 @@
 #include <PhosphorDBus/Client.h>
 
 #include <QDBusConnection>
-#include <QDBusArgument>
 #include <QDBusObjectPath>
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
@@ -101,12 +100,6 @@ public:
     DeviceState state = UnknownState;
     bool managed = false;
     QString activeAccessPointPath;
-    uint stateReason = 0;
-    uint bitrate = 0;
-    QString ipAddress;
-    QString ipConfigPath;
-    qint64 lastScan = -1;
-    quint64 ipGeneration = 0;
     // Whether the Wireless-interface subscription has been made. Guarded
     // because DeviceType arrives in an async GetAll reply and again in
     // every PropertiesChanged, so without this the same match rule would
@@ -188,51 +181,13 @@ public:
     // accidentally match the placeholder.
     void applyWirelessProps(const QVariantMap& props)
     {
-        if (props.contains(QLatin1String("ActiveAccessPoint"))) {
-            QString apPath = qvariant_cast<QDBusObjectPath>(props.value(QLatin1String("ActiveAccessPoint"))).path();
-            if (apPath == QLatin1String("/"))
-                apPath.clear();
-            setField(activeAccessPointPath, apPath, &NetworkDevice::activeAccessPointPathChanged);
-        }
-        if (props.contains(QLatin1String("Bitrate")))
-            setField(bitrate, props.value(QLatin1String("Bitrate")).toUInt(), &NetworkDevice::detailsChanged);
-        if (props.contains(QLatin1String("LastScan")))
-            setField(lastScan, props.value(QLatin1String("LastScan")).toLongLong(), &NetworkDevice::detailsChanged);
-    }
-
-    void fetchAddress()
-    {
-        const auto generation = ++ipGeneration;
-        if (ipConfigPath.isEmpty() || ipConfigPath == QLatin1String("/")) {
-            setField(ipAddress, QString{}, &NetworkDevice::detailsChanged);
+        const QVariant v = props.value(QLatin1String("ActiveAccessPoint"));
+        if (!v.isValid())
             return;
-        }
-        auto* watcher = new QDBusPendingCallWatcher(
-            PhosphorDBus::Client(bus, QLatin1String(kService), ipConfigPath, &lcNetworkDevice())
-                .asyncCall(QLatin1String(kPropsIface), QStringLiteral("GetAll"),
-                           {QStringLiteral("org.freedesktop.NetworkManager.IP4Config")}),
-            owner);
-        QObject::connect(watcher, &QDBusPendingCallWatcher::finished, owner,
-                         [this, generation](QDBusPendingCallWatcher* call) {
-                             call->deleteLater();
-                             const QDBusPendingReply<QVariantMap> reply = *call;
-                             if (generation != ipGeneration || reply.isError())
-                                 return;
-                             QString address;
-                             const auto value = reply.value().value(QStringLiteral("AddressData"));
-                             if (value.canConvert<QDBusArgument>()) {
-                                 const auto arg = value.value<QDBusArgument>();
-                                 arg.beginArray();
-                                 while (!arg.atEnd()) {
-                                     QVariantMap entry;
-                                     arg >> entry;
-                                     if (address.isEmpty())
-                                         address = entry.value(QStringLiteral("address")).toString();
-                                 }
-                                 arg.endArray();
-                             }
-                             setField(ipAddress, address, &NetworkDevice::detailsChanged);
-                         });
+        QString apPath = qvariant_cast<QDBusObjectPath>(v).path();
+        if (apPath == QLatin1String("/"))
+            apPath.clear();
+        setField(activeAccessPointPath, apPath, &NetworkDevice::activeAccessPointPathChanged);
     }
 
     // Applies a device-interface property map. Works for both a full
@@ -251,29 +206,6 @@ public:
             setField(deviceType, deviceTypeFromRaw(v.toUInt()), &NetworkDevice::deviceTypeChanged);
             if (deviceType == Wifi)
                 watchWireless();
-        }
-        if ((v = val("StateReason")).isValid() && v.canConvert<QDBusArgument>()) {
-            const auto arg = v.value<QDBusArgument>();
-            uint rawState = 0, reason = 0;
-            arg.beginStructure();
-            arg >> rawState >> reason;
-            arg.endStructure();
-            setField(stateReason, reason, &NetworkDevice::detailsChanged);
-        }
-        if ((v = val("Ip4Config")).isValid()) {
-            const auto nextPath = qvariant_cast<QDBusObjectPath>(v).path();
-            if (nextPath != ipConfigPath) {
-                if (!ipConfigPath.isEmpty() && ipConfigPath != QLatin1String("/"))
-                    bus.disconnect(QLatin1String(kService), ipConfigPath, QLatin1String(kPropsIface),
-                                   QStringLiteral("PropertiesChanged"), owner,
-                                   SLOT(_q_onIpChanged(QString, QVariantMap, QStringList)));
-                ipConfigPath = nextPath;
-                if (!ipConfigPath.isEmpty() && ipConfigPath != QLatin1String("/"))
-                    bus.connect(QLatin1String(kService), ipConfigPath, QLatin1String(kPropsIface),
-                                QStringLiteral("PropertiesChanged"), owner,
-                                SLOT(_q_onIpChanged(QString, QVariantMap, QStringList)));
-            }
-            fetchAddress();
         }
         if ((v = val("State")).isValid())
             setField(state, deviceStateFromRaw(v.toUInt()), &NetworkDevice::stateChanged);
@@ -337,30 +269,13 @@ QString NetworkDevice::activeAccessPointPath() const
     return d->activeAccessPointPath;
 }
 
-uint NetworkDevice::stateReason() const
-{
-    return d->stateReason;
-}
-uint NetworkDevice::bitrate() const
-{
-    return d->bitrate;
-}
-QString NetworkDevice::ipAddress() const
-{
-    return d->ipAddress;
-}
-qint64 NetworkDevice::lastScan() const
-{
-    return d->lastScan;
-}
-
 void NetworkDevice::_q_onPropertiesChanged(const QString& iface, const QVariantMap& changed,
                                            const QStringList& invalidated)
 {
     if (iface == QLatin1String(kWirelessIface)) {
         d->applyWirelessProps(changed);
         // An invalidated ActiveAccessPoint carries no value; re-fetch.
-        if (!invalidated.isEmpty())
+        if (invalidated.contains(QLatin1String("ActiveAccessPoint")))
             d->fetchWireless();
         return;
     }
