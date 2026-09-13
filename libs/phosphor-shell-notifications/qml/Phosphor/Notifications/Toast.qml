@@ -13,10 +13,31 @@ Item {
     property int timeout: notification.timeout === undefined ? 5000 : notification.timeout
     readonly property bool held: card.held
     signal dismissed
-    signal openCenterRequested
-    signal pauseRequested(bool paused)
-    implicitWidth: 396
-    implicitHeight: card.implicitHeight + 45
+
+    readonly property bool hovered: hover.hovered
+    readonly property bool critical: toast.urgency >= 2
+
+    implicitWidth: 360
+    readonly property bool compact: !critical && appName === "" && body === "" && String(imageSource) === ""
+    implicitHeight: card.implicitHeight
+
+    Accessible.role: Accessible.Notification
+    Accessible.name: [toast.appName, toast.summary].filter(s => s !== "").join(", ")
+
+    HoverHandler {
+        id: hover
+    }
+
+    // The band: purple pending, rose hot. Enters from its centre outward
+    // (the host animates `bandReveal`), and breathes while critical.
+    property real bandReveal: 1
+
+    // Swipe to dismiss (A3 §3): a two-finger or one-finger drag to the
+    // right past the threshold dismisses; short of it the card settles
+    // back. Only the x axis, so the stack above never scrolls by mistake.
+    readonly property int swipeThreshold: 72
+    readonly property bool swiping: swipe.active
+
     DecorationSlot {
         anchors.fill: parent
         component: root.decoration
@@ -28,13 +49,13 @@ Item {
     ShellSurface {
         id: surface
         property bool shaderAnchor: true
-        anchors.fill: parent
-        accented: true
-        border.color: root.notification.urgency === 2 ? Qt.alpha(Appearance.stops[3], 0.45) : Appearance.outline
-    }
-    NotificationCard {
-        id: card
-        width: parent.width
+
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.horizontalCenterOffset: swipe.active ? Math.max(0, swipe.translation.x) : 0
+        anchors.top: parent.top
+        anchors.topMargin: 0
+        width: Math.min(toast.width, toast.compact ? summaryMetrics.advanceWidth + 40 : 360)
+        implicitHeight: row.implicitHeight + 24
         height: implicitHeight
         // The card fades as it travels, and settles back on release.
         opacity: swipe.active ? Math.max(0.2, 1 - Math.max(0, swipe.translation.x) / (2 * toast.swipeThreshold)) : 1
@@ -59,14 +80,18 @@ Item {
         ShellSurface {
             anchors.fill: parent
             railT: toast.t
+            border.color: toast.critical ? Appearance.stops[3] : Appearance.outline
         }
 
         RowLayout {
             id: row
 
             anchors.fill: parent
-            anchors.margins: Tokens.spacing_m
-            spacing: Tokens.spacing_m
+            anchors.leftMargin: 20
+            anchors.rightMargin: 20
+            anchors.topMargin: 12
+            anchors.bottomMargin: 12
+            spacing: 12
 
             Rectangle {
                 visible: String(toast.imageSource) !== ""
@@ -98,7 +123,7 @@ Item {
                     textFormat: Text.PlainText
                     color: Appearance.muted
                     font.family: Tokens.font_family_ui
-                    font.pixelSize: Tokens.font_size_label_s
+                    font.pixelSize: 9
                     font.weight: Tokens.font_weight_medium
                     elide: Text.ElideRight
                     Layout.fillWidth: true
@@ -111,8 +136,8 @@ Item {
                     textFormat: Text.PlainText
                     color: Appearance.text
                     font.family: Tokens.font_family_ui
-                    font.pixelSize: Tokens.font_size_body_l
-                    font.weight: Tokens.font_weight_demibold
+                    font.pixelSize: 11
+                    font.weight: Font.Normal
                     wrapMode: Text.WordWrap
                     maximumLineCount: 2
                     elide: Text.ElideRight
@@ -124,7 +149,7 @@ Item {
                     text: toast.body
                     color: Appearance.muted
                     font.family: Tokens.font_family_ui
-                    font.pixelSize: Tokens.font_size_body_m
+                    font.pixelSize: 11
                     textFormat: Text.StyledText
                     wrapMode: Text.WordWrap
                     maximumLineCount: 4
@@ -136,8 +161,9 @@ Item {
             Item {
                 id: closeButton
 
-                Layout.preferredWidth: 22
-                Layout.preferredHeight: 22
+                visible: !toast.compact
+                Layout.preferredWidth: 16
+                Layout.preferredHeight: 16
                 Layout.alignment: Qt.AlignTop
 
                 Accessible.role: Accessible.Button
@@ -173,6 +199,14 @@ Item {
             }
         }
     }
+
+    TextMetrics {
+        id: summaryMetrics
+        font.family: Tokens.font_family_ui
+        font.pixelSize: 11
+        text: toast.summary
+    }
+
     Timer {
         interval: Math.max(1, root.timeout)
         running: root.timeout > 0 && !root.held
