@@ -9,20 +9,17 @@ import Phosphor.Widgets
 FocusScope {
     id: root
     property var map: null
-    property var workspaces: null
-    property var mapFor: null
     property bool menuFocused: false
-    signal closeRequested(bool restoreFocus)
-    signal overviewRequested
-    implicitWidth: 700
-    implicitHeight: layout.implicitHeight + (Appearance.padding + 1) * 2
+    signal closeRequested
+    implicitWidth: 680
+    implicitHeight: 410
     focus: true
     Component.onCompleted: {
         if (map)
             map.refreshMenu();
         navigator.forceActiveFocus();
     }
-    Keys.onEscapePressed: root.closeRequested(true)
+    Keys.onEscapePressed: root.closeRequested()
     function verbLabel(id) {
         switch (id) {
         case "editLayout":
@@ -53,235 +50,78 @@ FocusScope {
         }
     }
 
-    Flickable {
+    ColumnLayout {
         anchors.fill: parent
-        anchors.margins: Tokens.spacing_l
-        spacing: Tokens.spacing_m
-
-        // Header: the mode, and a close row on the right.
+        anchors.margins: Appearance.padding
+        spacing: 12
         RowLayout {
             Layout.fillWidth: true
-            spacing: Tokens.spacing_m
-
-            Text {
+            ColumnLayout {
                 Layout.fillWidth: true
-                text: root.modeLabel(root.map ? root.map.mode : -1)
-                color: Appearance.text
-                opacity: 0.9
-                font.family: Tokens.font_family_ui
-                font.pixelSize: Tokens.font_size_label_l
-                font.weight: Tokens.font_weight_medium
-                elide: Text.ElideRight
-            }
-            Text {
-                text: qsTr("Close")
-                color: Appearance.text
-                opacity: closeHover.hovered ? 1 : 0.6
-                font.family: Tokens.font_family_ui
-                font.pixelSize: Tokens.font_size_label_m
-
-                Accessible.role: Accessible.Button
-                Accessible.name: text
-
-                HoverHandler {
-                    id: closeHover
-
-                    cursorShape: Qt.PointingHandCursor
-                }
-                TapHandler {
-                    onTapped: root.closeRequested()
-                }
-            }
-        }
-
-        // The map, large, with labels.
-        PlacementMiniature {
-            id: mini
-
-            Layout.alignment: Qt.AlignHCenter
-            Layout.preferredWidth: root._mapW
-            Layout.preferredHeight: root.mapHeight
-            model: root.map
-            interactive: true
-            labels: true
-            onCellClicked: id => {
-                if (root.map)
-                    root.map.activate(id);
-            }
-            onCellMoved: (fromId, toId) => {
-                if (root.map)
-                    root.map.moveCell(fromId, toId);
-            }
-            onCellFloatToggled: id => {
-                if (root.map)
-                    root.map.toggleFloat(id);
-            }
-        }
-
-        // Desktop buttons: the ticks, grown to be clicked. The current
-        // desktop is white at 90 % with a 2 px underline.
-        Row {
-            Layout.alignment: Qt.AlignHCenter
-            spacing: Tokens.spacing_s
-
-            Repeater {
-                model: root.map ? root.map.desktopCount : 0
-                delegate: Item {
-                    id: desktopButton
-
-                    required property int index
-                    readonly property bool current: root.map && index === root.map.currentDesktop
-
-                    width: Math.max(16, number.contentWidth + Tokens.spacing_xs)
-                    height: number.contentHeight + Tokens.spacing_xs
-
-                    Accessible.role: Accessible.Button
-                    Accessible.name: qsTr("Desktop %1").arg(index + 1)
-
-                    TabularText {
-                        id: number
-
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        anchors.top: parent.top
-                        text: String(desktopButton.index + 1)
-                        font.pixelSize: Tokens.font_size_label_m
-                        opacity: desktopButton.current ? 0.9 : desktopHover.hovered ? 0.7 : 0.4
-                    }
-                    Rectangle {
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.bottom: parent.bottom
-                        height: 2
-                        color: Spectrum.focus
-                        opacity: desktopButton.current ? 0.9 : 0
-                        Behavior on opacity {
-                            NumberAnimation {
-                                duration: desktopButton.current ? Motion.duration_enter : Motion.duration_release
-                                easing: desktopButton.current ? Motion.enter : Motion.release
-                            }
-                        }
-                    }
-                    HoverHandler {
-                        id: desktopHover
-
-                        cursorShape: Qt.PointingHandCursor
-                    }
-                    TapHandler {
-                        onTapped: {
-                            if (root.map)
-                                root.map.switchDesktop(desktopButton.index);
-                        }
-                    }
-                }
-            }
-        }
-
-        // Hairline between the map and the menu.
-        Rectangle {
-            Layout.fillWidth: true
-            Layout.preferredHeight: 1
-            color: Appearance.text
-            opacity: 0.25
-            visible: menu.count > 0
-        }
-
-        // The menu: choices first, then verbs, as the model lists them.
-        Column {
-            id: menuColumn
-
-            Layout.fillWidth: true
-            spacing: 0
-            RowLayout {
-                Layout.fillWidth: true
-                Layout.preferredHeight: 53
-                spacing: 12
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    spacing: 5
-                    Text {
-                        id: rowText
-
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: row.label
-                        color: Appearance.text
-                        opacity: row.current || rowHover.hovered ? 1 : 0.7
-                        font.family: Tokens.font_family_ui
-                        font.pixelSize: Tokens.font_size_label_m
-                        font.weight: row.isVerb ? Tokens.font_weight_medium : Tokens.font_weight_regular
-                        elide: Text.ElideRight
-                        text: qsTr("WORKSPACE %1 / %2").arg(String(root.map ? root.map.currentDesktop + 1 : 1).padStart(2, "0")).arg(root.workspaces ? root.workspaces.activeName.toUpperCase() : "")
-                        color: Appearance.muted
-                        font.family: Tokens.font_family_ui
-                        font.pixelSize: 9
-                        font.letterSpacing: 1.3
-                    }
-                    Text {
-                        Layout.fillWidth: true
-                        elide: Text.ElideRight
-                        text: qsTr("Your windows, within reach.")
-                        color: Appearance.text
-                        font.family: Tokens.font_family_ui
-                        font.pixelSize: 18
-                        font.weight: Font.Medium
-                    }
-                }
+                spacing: 4
                 Text {
-                    visible: root.width > 620
-                    text: qsTr("Placement")
+                    Layout.fillWidth: true
+                    elide: Text.ElideRight
+                    text: qsTr("Workspace %1").arg(root.map ? root.map.currentDesktop + 1 : 1)
                     color: Appearance.muted
                     font.family: Tokens.font_family_ui
-                    font.pixelSize: 10
+                    font.pixelSize: 11
                 }
-                ShellComboBox {
-                    implicitWidth: 91
-                    implicitHeight: 33
-                    model: [qsTr("Snapping"), qsTr("Tiling"), qsTr("Scrolling")]
-                    currentIndex: root.map ? root.map.mode : -1
-                    displayText: currentIndex < 0 ? qsTr("Off") : currentText
-                    Accessible.name: qsTr("Placement")
-                    onActivated: root.map.setPlacementMode(currentIndex)
-                }
-                ShellButton {
-                    text: qsTr("Full overview")
-                    iconName: "view-grid"
-                    outlined: true
-                    flat: true
-                    labelSize: 10
-                    Accessible.name: qsTr("Open full workspace overview")
-                    onClicked: root.overviewRequested()
-                }
-                Item {
+                Text {
                     Layout.fillWidth: true
-                }
-                ShellButton {
-                    text: root.menuFocused ? "‹" : "×"
-                    label: root.menuFocused ? qsTr("Back to windows") : qsTr("Close navigator")
-                    implicitWidth: 30
-                    outlined: true
-                    flat: true
-                    labelSize: 17
-                    onClicked: if (root.menuFocused)
-                        root.menuFocused = false
-                    else
-                        root.closeRequested(true)
+                    elide: Text.ElideRight
+                    text: qsTr("Your windows, within reach.")
+                    color: Appearance.text
+                    font.family: Tokens.font_family_ui
+                    font.pixelSize: 18
+                    font.weight: Font.DemiBold
                 }
             }
-            WorkspaceNavigator {
-                id: navigator
+            ShellButton {
+                iconName: "view-list-details"
+                label: qsTr("Placement settings")
+                highlighted: root.menuFocused
+                onClicked: {
+                    root.menuFocused = !root.menuFocused;
+                    if (root.map)
+                        root.map.refreshMenu();
+                }
+            }
+            ShellButton {
+                iconName: "window-close"
+                label: qsTr("Close navigator")
+                onClicked: root.closeRequested()
+            }
+        }
+        WorkspaceNavigator {
+            id: navigator
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            map: root.map
+            visible: !root.menuFocused
+            onActivated: root.closeRequested()
+        }
+        ColumnLayout {
+            visible: root.menuFocused
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            RowLayout {
                 Layout.fillWidth: true
-                Layout.topMargin: 19
-                Layout.preferredHeight: implicitHeight
-                map: root.map
-                visible: !root.menuFocused
-                onActivated: root.closeRequested(false)
+                Repeater {
+                    model: [qsTr("Snapping"), qsTr("Tiling"), qsTr("Scrolling")]
+                    ShellButton {
+                        required property int index
+                        required property string modelData
+                        Layout.fillWidth: true
+                        text: modelData
+                        highlighted: root.map && root.map.mode === index
+                        onClicked: root.map.setPlacementMode(index)
+                    }
+                }
             }
             ListView {
-                visible: root.menuFocused
                 Layout.fillWidth: true
-                Layout.topMargin: 19
-                Layout.preferredHeight: 222
+                Layout.fillHeight: true
                 clip: true
                 spacing: 5
                 model: root.map ? root.map.menuModel : []
@@ -291,120 +131,39 @@ FocusScope {
                     width: ListView.view.width
                     text: modelData.kind === "verb" ? root.verbLabel(modelData.id) : modelData.name || modelData.id
                     highlighted: !!modelData.current
-                    onClicked: {
-                        root.map.applyMenuChoice(modelData.kind, modelData.id);
-                        root.menuFocused = false;
-                    }
+                    onClicked: root.map.applyMenuChoice(modelData.kind, modelData.id)
                 }
             }
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.topMargin: 20
-                height: 1
-                color: Appearance.outline
-            }
+        }
+        RowLayout {
+            Layout.fillWidth: true
             ListView {
-                id: desktopList
                 Layout.fillWidth: true
-                Layout.topMargin: 15
-                Layout.preferredHeight: 34
+                Layout.preferredHeight: 32
                 orientation: ListView.Horizontal
                 clip: true
-                spacing: 8
-                model: root.workspaces ? root.workspaces.model : null
-                delegate: AbstractButton {
-                    id: desktopChoice
+                spacing: 6
+                model: root.map ? root.map.desktopCount : 0
+                delegate: ShellButton {
                     required property int index
-                    required property string name
-                    required property string workspaceId
-                    required property bool isActive
-                    readonly property var map: root.mapFor ? root.mapFor(index) : null
-                    width: Math.max(110, (desktopList.width - 8 * Math.max(0, desktopList.count - 1)) / Math.max(1, desktopList.count))
-                    height: 34
-                    padding: 11
-                    Accessible.name: name
-                    onClicked: root.workspaces.switchTo(workspaceId)
-                    background: Rectangle {
-                        radius: 8
-                        color: desktopChoice.isActive ? Appearance.card : "transparent"
-                        border.width: 1
-                        border.color: desktopChoice.isActive ? Appearance.accent : Appearance.outline
-                    }
-                    contentItem: RowLayout {
-                        spacing: 8
-                        Text {
-                            text: String(desktopChoice.index + 1).padStart(2, "0")
-                            font.family: Tokens.font_family_mono
-                            font.pixelSize: 10
-                            color: Appearance.muted
-                        }
-                        Text {
-                            Layout.fillWidth: true
-                            text: desktopChoice.name
-                            font.family: Tokens.font_family_ui
-                            font.pixelSize: 10
-                            color: desktopChoice.isActive ? Appearance.text : Appearance.muted
-                            elide: Text.ElideRight
-                        }
-                        Text {
-                            text: desktopChoice.map ? desktopChoice.map.windows.length : ""
-                            font.family: Tokens.font_family_ui
-                            font.pixelSize: 10
-                            color: Appearance.muted
-                        }
-                    }
+                    width: 36
+                    height: 30
+                    text: String(index + 1).padStart(2, "0")
+                    label: qsTr("Workspace %1").arg(index + 1)
+                    highlighted: root.map && index === root.map.currentDesktop
+                    onClicked: root.map.switchDesktop(index)
                 }
             }
-            Item {
-                Layout.fillWidth: true
-                Layout.topMargin: 16
-                Layout.preferredHeight: 14
-                Row {
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 4
-                    Keycap {
-                        text: "←"
-                    }
-                    Keycap {
-                        text: "→"
-                    }
-                    Text {
-                        text: qsTr("Select")
-                        color: Appearance.muted
-                        font.family: Tokens.font_family_ui
-                        font.pixelSize: 10
-                        anchors.verticalCenter: parent.verticalCenter
-                    }
-                    Keycap {
-                        text: "Enter"
-                    }
-                    Text {
-                        text: qsTr("Focus")
-                        color: Appearance.muted
-                        font.family: Tokens.font_family_ui
-                        font.pixelSize: 10
-                        anchors.verticalCenter: parent.verticalCenter
-                    }
-                    Keycap {
-                        text: "Esc"
-                    }
-                    Text {
-                        text: qsTr("Close")
-                        color: Appearance.muted
-                        font.family: Tokens.font_family_ui
-                        font.pixelSize: 10
-                        anchors.verticalCenter: parent.verticalCenter
-                    }
-                }
-                Text {
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: root.width >= 620
-                    text: qsTr("Click a window to focus it")
-                    color: Appearance.muted
-                    font.family: Tokens.font_family_ui
-                    font.pixelSize: 10
-                }
+            Text {
+                text: root.modeLabel(root.map ? root.map.mode : -1)
+                color: Appearance.muted
+                font.pixelSize: 11
+            }
+            Text {
+                visible: root.width >= 600
+                text: qsTr("↑ ↓ Select · Enter Open")
+                color: Appearance.muted
+                font.pixelSize: 10
             }
         }
     }
