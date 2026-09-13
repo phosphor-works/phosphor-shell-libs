@@ -92,7 +92,7 @@ Item {
                 Layout.fillWidth: true
                 text: root.pending ? (root.pending === "reboot" ? qsTr("Restart your computer?") : qsTr("Shut down your computer?")) : qsTr("POWER")
                 font.family: Tokens.font_family_ui
-                font.pixelSize: Math.round((root.pending ? 14 : 8) * Appearance.textScale)
+                font.pixelSize: root.pending ? 14 : 8
                 font.letterSpacing: root.pending ? 0 : 1.6
                 color: root.pending ? Appearance.text : Appearance.muted
                 wrapMode: Text.WordWrap
@@ -100,26 +100,7 @@ Item {
             Repeater {
                 model: root.actions
                 ShellButton {
-                    id: actionButton
                     required property var modelData
-                    contentItem: RowLayout {
-                        spacing: 12
-                        ShellIcon {
-                            Layout.preferredWidth: 16
-                            Layout.preferredHeight: 16
-                            source: actionButton.iconName
-                            color: Appearance.text
-                        }
-                        Text {
-                            Layout.fillWidth: true
-                            text: actionButton.text
-                            color: Appearance.text
-                            font.family: Tokens.font_family_ui
-                            font.pixelSize: Math.round((12) * Appearance.textScale)
-                        }
-                    }
-                    leftPadding: 7
-                    rightPadding: 7
                     objectName: "lockAction-" + modelData.id
                     Layout.fillWidth: true
                     implicitHeight: 38
@@ -138,7 +119,7 @@ Item {
                 wrapMode: Text.WordWrap
                 color: Appearance.muted
                 font.family: Tokens.font_family_ui
-                font.pixelSize: Math.round((11) * Appearance.textScale)
+                font.pixelSize: 11
             }
             Text {
                 visible: root.pending !== ""
@@ -147,7 +128,7 @@ Item {
                 wrapMode: Text.WordWrap
                 color: Appearance.muted
                 font.family: Tokens.font_family_ui
-                font.pixelSize: Math.round((11) * Appearance.textScale)
+                font.pixelSize: 11
             }
             RowLayout {
                 visible: root.pending !== ""

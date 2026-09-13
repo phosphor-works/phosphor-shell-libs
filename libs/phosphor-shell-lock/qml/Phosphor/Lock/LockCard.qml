@@ -8,7 +8,6 @@ import Phosphor.Widgets
 FocusScope {
     id: root
     property var controller: null
-    property Component decoration: null
     property string userName: ""
     property var keyboard: null
     readonly property int inset: Appearance.compact ? 26 : 32
@@ -19,16 +18,8 @@ FocusScope {
         field.forceActiveFocus();
     }
     ShellSurface {
-        id: cardSurface
-        property bool shaderAnchor: true
         anchors.fill: parent
         accented: true
-    }
-    DecorationSlot {
-        anchors.fill: parent
-        component: root.decoration
-        contentItem: cardSurface
-        surfacePath: "shell.phosphor.lock"
     }
     ColumnLayout {
         id: content
@@ -58,18 +49,10 @@ FocusScope {
                 }
                 Text {
                     anchors.centerIn: parent
-                    visible: !!root.userName
-                    text: root.userName ? Array.from(root.userName)[0] : ""
+                    text: root.userName ? Array.from(root.userName)[0] : "φ"
                     color: Appearance.text
                     font.family: Tokens.font_family_ui
-                    font.pixelSize: Math.round((26) * Appearance.textScale)
-                }
-                PhosphorMark {
-                    anchors.centerIn: parent
-                    visible: !root.userName
-                    width: 36
-                    height: 36
-                    color: Appearance.text
+                    font.pixelSize: 26
                 }
                 Rectangle {
                     anchors.right: parent.right
@@ -91,16 +74,15 @@ FocusScope {
                     text: qsTr("WELCOME BACK")
                     color: Appearance.muted
                     font.family: Tokens.font_family_ui
-                    font.pixelSize: Math.round((8) * Appearance.textScale)
+                    font.pixelSize: 8
                     font.letterSpacing: 1.6
                 }
                 Text {
                     Layout.fillWidth: true
                     text: root.userName
-                    textFormat: Text.PlainText
                     color: Appearance.text
                     font.family: Tokens.font_family_ui
-                    font.pixelSize: Math.round((21) * Appearance.textScale)
+                    font.pixelSize: 21
                     font.weight: Font.Medium
                     font.letterSpacing: -.4
                     elide: Text.ElideRight
@@ -118,7 +100,7 @@ FocusScope {
             text: qsTr("Password")
             color: Appearance.muted
             font.family: Tokens.font_family_ui
-            font.pixelSize: Math.round((11) * Appearance.textScale)
+            font.pixelSize: 11
         }
         LockAuthField {
             id: field
@@ -135,7 +117,7 @@ FocusScope {
             text: root.phase === "authenticating" ? qsTr("Unlocking your session…") : root.phase === "dismissing" ? qsTr("You’re back.") : root.phase === "error" ? root.controller.errorText : qsTr("Enter to unlock")
             color: root.phase === "error" ? field.edgeColor : Appearance.muted
             font.family: Tokens.font_family_ui
-            font.pixelSize: Math.round((10) * Appearance.textScale)
+            font.pixelSize: 10
             verticalAlignment: Text.AlignVCenter
             wrapMode: Text.WordWrap
         }
@@ -151,7 +133,6 @@ FocusScope {
             spacing: 8
             ShellButton {
                 objectName: "lockKeyboard"
-                opacity: 1
                 flat: true
                 implicitHeight: 26
                 implicitWidth: contentItem.implicitWidth
@@ -176,7 +157,7 @@ FocusScope {
                 text: caps ? qsTr("⇪ Caps Lock") : qsTr("Esc to clear")
                 color: caps ? Appearance.stops[3] : Appearance.muted
                 font.family: Tokens.font_family_ui
-                font.pixelSize: Math.round((10) * Appearance.textScale)
+                font.pixelSize: 10
             }
         }
     }

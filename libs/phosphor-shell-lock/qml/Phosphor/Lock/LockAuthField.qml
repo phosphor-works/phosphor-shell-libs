@@ -46,7 +46,7 @@ FocusScope {
             horizontalAlignment: implicitWidth > width ? Text.AlignRight : Text.AlignLeft
             color: root.dotCount ? Appearance.text : Appearance.muted
             font.family: Tokens.font_family_ui
-            font.pixelSize: Math.round((root.dotCount ? 14 : 11) * Appearance.textScale)
+            font.pixelSize: root.dotCount ? 14 : 11
             font.letterSpacing: root.dotCount ? 2 : 0
             opacity: root.phase === "authenticating" ? .55 : 1
             Accessible.ignored: true
@@ -66,54 +66,16 @@ FocusScope {
         implicitHeight: 40
         cornerRadius: Appearance.radius * .35
         label: qsTr("Unlock")
-        opacity: root.phase === "authenticating" || enabled ? 1 : .45
+        iconName: root.phase === "authenticating" ? "view-refresh" : "arrow-right"
         enabled: !!root.controller && root.controller.locked && root.dotCount > 0 && root.phase !== "authenticating" && root.phase !== "dismissing"
         onClicked: root.controller.submit()
-        contentItem: Item {
-            ShellIcon {
-                anchors.centerIn: parent
-                width: 18
-                height: 18
-                source: "arrow-right"
-                color: Appearance.text
-                visible: root.phase !== "authenticating"
-            }
-            Canvas {
-                id: spinner
-                anchors.centerIn: parent
-                width: 16
-                height: 16
-                visible: root.phase === "authenticating"
-                onVisibleChanged: if (visible)
-                    requestPaint()
-                Connections {
-                    target: Appearance
-                    function onAccentChanged() {
-                        spinner.requestPaint();
-                    }
-                }
-                onPaint: {
-                    const ctx = getContext("2d");
-                    ctx.reset();
-                    ctx.lineWidth = 2;
-                    ctx.strokeStyle = Appearance.outline;
-                    ctx.beginPath();
-                    ctx.arc(8, 8, 6, 0, Math.PI * 2);
-                    ctx.stroke();
-                    ctx.strokeStyle = Appearance.accent;
-                    ctx.beginPath();
-                    ctx.arc(8, 8, 6, -Math.PI / 2, 0);
-                    ctx.stroke();
-                }
-                RotationAnimator {
-                    target: spinner
-                    from: 0
-                    to: 360
-                    duration: 800
-                    loops: Animation.Infinite
-                    running: spinner.visible && Appearance.motion
-                }
-            }
+        RotationAnimator {
+            target: submit.contentItem
+            from: 0
+            to: 360
+            duration: 800
+            loops: Animation.Infinite
+            running: root.phase === "authenticating" && Appearance.motion
         }
     }
 }

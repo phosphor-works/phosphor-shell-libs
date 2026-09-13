@@ -2,17 +2,16 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Effects
 import Phosphor.Theme
 import Phosphor.Widgets
 
 ShellSurface {
     id: root
     property var player: null
-    property var spectrum: AudioSpectrum
     readonly property bool controllable: player !== null && player.canControl
     implicitWidth: 402
     implicitHeight: 106
+    clip: true
     RowLayout {
         x: 17
         y: 17
@@ -24,24 +23,11 @@ ShellSurface {
             color: Qt.alpha(Appearance.accent, .15)
             radius: Appearance.radius * .35
             clip: true
-            Rectangle {
-                id: artMask
-                anchors.fill: parent
-                radius: parent.radius
-                color: "white"
-                visible: false
-                layer.enabled: true
-            }
             Image {
                 anchors.fill: parent
                 source: root.player ? root.player.trackArtUrl : ""
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
-                layer.enabled: true
-                layer.effect: MultiEffect {
-                    maskEnabled: true
-                    maskSource: artMask
-                }
             }
             ShellIcon {
                 anchors.centerIn: parent
@@ -57,26 +43,24 @@ ShellSurface {
                 text: qsTr("NOW PLAYING")
                 color: Appearance.muted
                 font.family: Tokens.font_family_ui
-                font.pixelSize: Math.round((7) * Appearance.textScale)
+                font.pixelSize: 7
                 font.letterSpacing: 1.3
             }
             Text {
                 Layout.fillWidth: true
                 text: root.player ? (root.player.trackTitle || root.player.identity) : ""
-                textFormat: Text.PlainText
                 color: Appearance.text
                 font.family: Tokens.font_family_ui
-                font.pixelSize: Math.round((12) * Appearance.textScale)
+                font.pixelSize: 12
                 font.weight: Font.Medium
                 elide: Text.ElideRight
             }
             Text {
                 Layout.fillWidth: true
                 text: root.player ? (root.player.trackArtist || root.player.identity) : ""
-                textFormat: Text.PlainText
                 color: Appearance.muted
                 font.family: Tokens.font_family_ui
-                font.pixelSize: Math.round((9) * Appearance.textScale)
+                font.pixelSize: 9
                 elide: Text.ElideRight
             }
         }
@@ -114,11 +98,10 @@ ShellSurface {
     SpectrumVisualizer {
         x: 17
         width: parent.width - 34
-        height: 26
+        height: 32
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: 0
+        anchors.bottomMargin: -6
         opacity: .7
-        spectrum: root.spectrum
         playing: root.player !== null && root.player.isPlaying
     }
 }
