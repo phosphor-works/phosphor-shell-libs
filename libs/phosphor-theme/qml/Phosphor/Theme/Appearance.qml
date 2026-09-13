@@ -5,42 +5,29 @@ import QtQuick
 
 QtObject {
     readonly property var settings: AppearanceStore.values
-    readonly property bool stage: settings.presentation === "stage"
-    readonly property bool light: settings.palette === "library" ? (0.2126 * surface.r + 0.7152 * surface.g + 0.0722 * surface.b) > 0.5 : settings.material === "light"
+    readonly property bool light: settings.material === "light"
     readonly property bool compact: settings.density === "compact"
     readonly property bool bottom: settings.edge === "bottom"
     readonly property bool glass: settings.material === "glass"
     readonly property bool glow: settings.glow
     readonly property bool surfacePacks: settings.surfacePacks
     readonly property bool motion: settings.motion && !Motion.reducedMotion
-    readonly property string notificationGrouping: settings.notificationGrouping
-    readonly property bool notificationPreviews: settings.notificationPreviews
-    readonly property string lockLayout: settings.lockLayout
-    readonly property bool lockMedia: settings.lockMedia
-    readonly property bool lockNotifications: settings.lockNotifications
     readonly property bool media: settings.media
     readonly property string visualizer: settings.visualizer
     readonly property int radius: settings.radius
     readonly property int gap: settings.gap
     readonly property int padding: compact ? 16 : 22
     readonly property int barHeight: compact ? 42 : 52
-    readonly property int rowHeight: compact ? 43 : 52
-    readonly property int panelWidth: 364
-    readonly property color text: AppearanceStore.palette.text
-    readonly property color muted: AppearanceStore.palette.muted
-    readonly property int barInset: settings.barInset
-    readonly property real textScale: settings.textScale / 100
-    readonly property int barOffset: 12
-    readonly property real surfaceOpacity: AppearanceStore.palette.opacity
-    readonly property color surface: AppearanceStore.palette.surface
-    readonly property color card: AppearanceStore.palette.card
-    readonly property color recess: AppearanceStore.palette.recess
-    readonly property color outline: AppearanceStore.palette.outline
-    readonly property list<color> stops: AppearanceStore.palette.stops
-    readonly property color accent: stops[settings.accentIndex]
-    function windowColor(index: int): color {
-        return stops[[0, 2, 3, 1][Math.max(0, index) % 4]];
-    }
+    readonly property int rowHeight: compact ? 48 : 58
+    readonly property int panelWidth: 370
+    readonly property color text: light ? "#172740" : (settings.palette === "ember" ? "#eee9dc" : "#e8eef9")
+    readonly property color muted: light ? "#4d607a" : (settings.palette === "ember" ? "#b6b1a4" : "#97a8c0")
+    readonly property color surface: light ? "#eef2fa" : (settings.palette === "ember" ? "#272620" : settings.palette === "wallpaper" ? Theme.surface_container : "#101d32")
+    readonly property color card: light ? "#dce3ef" : (settings.palette === "ember" ? "#403c32" : settings.palette === "wallpaper" ? Theme.surface_container_high : "#23314a")
+    readonly property color recess: light ? "#e1e8f4" : (settings.palette === "ember" ? "#1c1e1b" : "#0b1528")
+    readonly property color outline: Qt.alpha(text, light ? 0.18 : 0.12)
+    readonly property list<color> stops: settings.palette === "ember" ? (light ? ["#856127", "#8b5a34", "#9d4e2f", "#984350"] : ["#e8c988", "#d4b08a", "#d3906c", "#d27b83"]) : settings.palette === "wallpaper" ? [Theme.primary, Theme.secondary, Theme.tertiary, Theme.primary] : (light ? ["#137b91", "#3567b3", "#8154a8", "#a34e76"] : ["#41d4e8", "#6e9cfd", "#b68aee", "#f390b3"])
+    readonly property color accent: stops[1]
     function at(position: real): color {
         const scaled = Math.max(0, Math.min(1, position)) * 3;
         const i = Math.min(2, Math.floor(scaled));

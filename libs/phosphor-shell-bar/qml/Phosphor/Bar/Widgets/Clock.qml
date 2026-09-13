@@ -82,9 +82,10 @@ AbstractButton {
         id: labels
         spacing: 7
         Text {
-            id: dateLabel
-            text: Qt.formatDate(clock.date, "ddd d")
+            Accessible.ignored: true
+            text: root._date
             color: Appearance.muted
+            font.pixelSize: Tokens.font_size_body_s
             font.family: Tokens.font_family_ui
             font.pixelSize: Math.round((11) * Appearance.textScale)
             anchors.verticalCenter: parent.verticalCenter

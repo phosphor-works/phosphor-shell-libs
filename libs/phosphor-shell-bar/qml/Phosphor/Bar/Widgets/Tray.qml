@@ -55,12 +55,45 @@ BarWidget {
                     border.width: appButton.visualFocus ? 1 : 0
                     border.color: Appearance.text
                 }
-                contentItem: Item {
-                    TrayIcon {
+
+                width: root.delegateSize
+                height: root.delegateSize
+                radius: Tokens.radius_s
+                color: trayMouse.containsMouse ? Appearance.card : "transparent"
+
+                Behavior on color {
+                    ColorAnimation {
+                        duration: Motion.duration_short_2
+                        easing: Motion.standard
+                    }
+                }
+
+                // Fallback glyph (first letter of the title) when the item
+                // ships an icon name the resolver couldn't match, so the
+                // slot stays visible and clickable.
+                Rectangle {
+                    anchors.centerIn: parent
+                    visible: trayDelegate.iconUrl.length === 0
+                    width: root.iconSize
+                    height: root.iconSize
+                    radius: width / 2
+                    color: Appearance.card
+                    // Dim Passive items exactly like the Image path below,
+                    // so an icon-less passive item doesn't stay at full
+                    // strength.
+                    opacity: trayDelegate.status === StatusNotifierItem.Passive ? root.passiveOpacity : 1
+
+                    Text {
                         anchors.centerIn: parent
-                        width: 17
-                        height: 17
-                        entry: appButton.modelData
+                        text: trayDelegate.title.length > 0 ? trayDelegate.title.charAt(0).toUpperCase() : "?"
+                        // The delegate's MouseArea already carries the
+                        // accessible name; without this the bare letter is
+                        // announced alongside it as its own StaticText node.
+                        Accessible.ignored: true
+                        color: Appearance.text
+                        font.pixelSize: Tokens.font_size_label_s
+                        font.weight: Tokens.font_weight_bold
+                        font.family: Tokens.font_family
                     }
                 }
                 onClicked: {

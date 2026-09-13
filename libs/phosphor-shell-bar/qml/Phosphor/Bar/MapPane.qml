@@ -55,19 +55,141 @@ FocusScope {
 
     Flickable {
         anchors.fill: parent
-        anchors.margins: Appearance.padding + 1
-        anchors.bottomMargin: Appearance.padding - 2
-        contentWidth: width
-        contentHeight: layout.implicitHeight + 3
-        interactive: contentHeight > height
-        boundsBehavior: Flickable.StopAtBounds
-        clip: true
-        ScrollBar.vertical: ScrollBar {
-            policy: ScrollBar.AsNeeded
+        anchors.margins: Tokens.spacing_l
+        spacing: Tokens.spacing_m
+
+        // Header: the mode, and a close row on the right.
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Tokens.spacing_m
+
+            Text {
+                Layout.fillWidth: true
+                text: root.modeLabel(root.map ? root.map.mode : -1)
+                color: Appearance.text
+                opacity: 0.9
+                font.family: Tokens.font_family_ui
+                font.pixelSize: Tokens.font_size_label_l
+                font.weight: Tokens.font_weight_medium
+                elide: Text.ElideRight
+            }
+            Text {
+                text: qsTr("Close")
+                color: Appearance.text
+                opacity: closeHover.hovered ? 1 : 0.6
+                font.family: Tokens.font_family_ui
+                font.pixelSize: Tokens.font_size_label_m
+
+                Accessible.role: Accessible.Button
+                Accessible.name: text
+
+                HoverHandler {
+                    id: closeHover
+
+                    cursorShape: Qt.PointingHandCursor
+                }
+                TapHandler {
+                    onTapped: root.closeRequested()
+                }
+            }
         }
-        ColumnLayout {
-            id: layout
-            width: parent.width
+
+        // The map, large, with labels.
+        PlacementMiniature {
+            id: mini
+
+            Layout.alignment: Qt.AlignHCenter
+            Layout.preferredWidth: root._mapW
+            Layout.preferredHeight: root.mapHeight
+            model: root.map
+            interactive: true
+            labels: true
+            onCellClicked: id => {
+                if (root.map)
+                    root.map.activate(id);
+            }
+            onCellMoved: (fromId, toId) => {
+                if (root.map)
+                    root.map.moveCell(fromId, toId);
+            }
+            onCellFloatToggled: id => {
+                if (root.map)
+                    root.map.toggleFloat(id);
+            }
+        }
+
+        // Desktop buttons: the ticks, grown to be clicked. The current
+        // desktop is white at 90 % with a 2 px underline.
+        Row {
+            Layout.alignment: Qt.AlignHCenter
+            spacing: Tokens.spacing_s
+
+            Repeater {
+                model: root.map ? root.map.desktopCount : 0
+                delegate: Item {
+                    id: desktopButton
+
+                    required property int index
+                    readonly property bool current: root.map && index === root.map.currentDesktop
+
+                    width: Math.max(16, number.contentWidth + Tokens.spacing_xs)
+                    height: number.contentHeight + Tokens.spacing_xs
+
+                    Accessible.role: Accessible.Button
+                    Accessible.name: qsTr("Desktop %1").arg(index + 1)
+
+                    TabularText {
+                        id: number
+
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        anchors.top: parent.top
+                        text: String(desktopButton.index + 1)
+                        font.pixelSize: Tokens.font_size_label_m
+                        opacity: desktopButton.current ? 0.9 : desktopHover.hovered ? 0.7 : 0.4
+                    }
+                    Rectangle {
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.bottom: parent.bottom
+                        height: 2
+                        color: Spectrum.focus
+                        opacity: desktopButton.current ? 0.9 : 0
+                        Behavior on opacity {
+                            NumberAnimation {
+                                duration: desktopButton.current ? Motion.duration_enter : Motion.duration_release
+                                easing: desktopButton.current ? Motion.enter : Motion.release
+                            }
+                        }
+                    }
+                    HoverHandler {
+                        id: desktopHover
+
+                        cursorShape: Qt.PointingHandCursor
+                    }
+                    TapHandler {
+                        onTapped: {
+                            if (root.map)
+                                root.map.switchDesktop(desktopButton.index);
+                        }
+                    }
+                }
+            }
+        }
+
+        // Hairline between the map and the menu.
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 1
+            color: Appearance.text
+            opacity: 0.25
+            visible: menu.count > 0
+        }
+
+        // The menu: choices first, then verbs, as the model lists them.
+        Column {
+            id: menuColumn
+
+            Layout.fillWidth: true
             spacing: 0
             RowLayout {
                 Layout.fillWidth: true
@@ -77,7 +199,17 @@ FocusScope {
                     Layout.fillWidth: true
                     spacing: 5
                     Text {
-                        Layout.fillWidth: true
+                        id: rowText
+
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: row.label
+                        color: Appearance.text
+                        opacity: row.current || rowHover.hovered ? 1 : 0.7
+                        font.family: Tokens.font_family_ui
+                        font.pixelSize: Tokens.font_size_label_m
+                        font.weight: row.isVerb ? Tokens.font_weight_medium : Tokens.font_weight_regular
                         elide: Text.ElideRight
                         text: qsTr("WORKSPACE %1 / %2").arg(String(root.map ? root.map.currentDesktop + 1 : 1).padStart(2, "0")).arg(root.workspaces ? root.workspaces.activeName.toUpperCase() : "")
                         color: Appearance.muted
