@@ -22,7 +22,9 @@ Item {
     property bool current: false
     property bool compact: false
     signal clicked
-    implicitHeight: compact ? 53 : 59
+
+    implicitHeight: 54
+
     Accessible.role: Accessible.ListItem
     Accessible.name: root.subtitle.length ? qsTr("%1, %2").arg(root.title).arg(root.subtitle) : root.title
     Accessible.selected: current
@@ -58,17 +60,13 @@ Item {
     TapHandler {
         onTapped: root.clicked()
     }
-    TapHandler {
-        acceptedButtons: Qt.RightButton
-        enabled: root.catalog !== null && root.providerId === "apps"
-        onTapped: pinMenu.popup()
-    }
-    Menu {
-        id: pinMenu
-        MenuItem {
-            text: root.catalog && root.catalog.isPinned(root.resultId) ? qsTr("Unpin from launcher") : qsTr("Pin to launcher")
-            onTriggered: root.catalog.togglePinned(root.resultId)
-        }
+
+    Rectangle {
+        anchors.fill: parent
+        radius: Math.min(12, Appearance.radius)
+        color: root.current ? Qt.alpha(Appearance.accent, 0.20) : hover.hovered ? Appearance.card : "transparent"
+        border.width: root.current ? 1 : 0
+        border.color: Qt.alpha(Appearance.accent, 0.4)
     }
     RowLayout {
         anchors.fill: parent
@@ -89,6 +87,7 @@ Item {
                 text: root.title
                 textFormat: Text.PlainText
                 color: Appearance.text
+                opacity: root.current || hover.hovered ? 1 : 0.85
                 font.family: Tokens.font_family_ui
                 font.pixelSize: Math.round((12) * Appearance.textScale)
                 font.weight: Font.Medium
@@ -107,7 +106,12 @@ Item {
         }
         Keycap {
             visible: root.current
-            text: "↵"
+            text: root.hasAlternateAction ? qsTr("↵ %1 · Alt+↵ %2").arg(root.primaryActionLabel).arg(root.alternateActionLabel) : qsTr("↵ %1").arg(root.primaryActionLabel)
+            textFormat: Text.PlainText
+            color: Appearance.muted
+            font.pixelSize: Tokens.font_size_label_s
+            elide: Text.ElideRight
+            Layout.maximumWidth: root.width * 0.4
         }
     }
 }

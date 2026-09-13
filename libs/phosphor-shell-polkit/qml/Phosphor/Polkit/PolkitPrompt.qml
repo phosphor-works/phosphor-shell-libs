@@ -137,88 +137,57 @@ FocusScope {
     ShellSurface {
         id: ground
         property bool shaderAnchor: true
-        anchors.fill: parent
-        accented: true
-    }
-    DecorationSlot {
-        anchors.fill: parent
-        component: root.decoration
-        contentItem: ground
-        surfacePath: "shell.phosphor.popout"
-        layeredStages: true
-    }
-    Item {
-        id: header
-        width: parent.width
-        height: Math.max(Appearance.compact ? 50 : 56, branding.implicitHeight + 22)
-        RowLayout {
-            id: branding
+
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: parent.top
+        anchors.topMargin: 2 + Tokens.spacing_s
+        width: prompt.cardWidth
+        height: Math.max(140, column.implicitHeight + 2 * Tokens.spacing_l)
+
+        ShellSurface {
             anchors.fill: parent
-            anchors.leftMargin: root.contentPadding - 7
-            anchors.rightMargin: root.contentPadding
-            spacing: 10
-            PhosphorMark {
-                Layout.preferredWidth: 32
-                Layout.preferredHeight: 32
-                color: Appearance.stops[0]
-            }
-            AuthText {
+            railT: 1
+        }
+
+        ColumnLayout {
+            id: column
+
+            anchors.fill: parent
+            anchors.margins: Tokens.spacing_l
+            spacing: Tokens.spacing_s
+
+            Text {
                 text: qsTr("Authentication").toUpperCase()
-                size: 10
                 color: Appearance.muted
-                font.letterSpacing: 1.5
+                font.family: Tokens.font_family_ui
+                font.pixelSize: Tokens.font_size_label_m
+                font.letterSpacing: Tokens.font_size_label_m * 0.08
                 Layout.fillWidth: true
             }
-            ShellIcon {
-                source: "security-high"
-                color: root.success ? root.successColor : Appearance.muted
-                Layout.preferredWidth: 17
-                Layout.preferredHeight: 17
+
+            Text {
+                text: prompt.message
+                // The action's message comes from a .policy file the shell does
+                // not control. AutoText would sniff it and render markup, so an
+                // action could forge UI inside the authentication card.
+                textFormat: Text.PlainText
+                color: Appearance.text
+                font.family: Tokens.font_family_ui
+                font.pixelSize: Tokens.font_size_body_l
+                wrapMode: Text.WordWrap
+                maximumLineCount: 4
+                elide: Text.ElideRight
+                Layout.fillWidth: true
             }
-        }
-        Rectangle {
-            anchors.bottom: parent.bottom
-            width: parent.width
-            height: 1
-            color: Appearance.outline
-        }
-    }
-    Flickable {
-        id: content
-        objectName: "polkitContent"
-        anchors.top: header.bottom
-        anchors.bottom: footer.top
-        anchors.left: parent.left
-        anchors.right: parent.right
-        implicitHeight: body.implicitHeight + topMargin + bottomMargin
-        contentWidth: width
-        contentHeight: body.implicitHeight
-        topMargin: Appearance.compact ? 16 : 20
-        bottomMargin: Appearance.compact ? 12 : 16
-        clip: true
-        boundsBehavior: Flickable.StopAtBounds
-        ScrollBar.vertical: ScrollBar {}
-        function revealFocus(): void {
-            const item = root.Window.window ? root.Window.window.activeFocusItem : null;
-            if (!item || !root.activeFocus)
-                return;
-            let ancestor = item;
-            while (ancestor && ancestor !== content.contentItem)
-                ancestor = ancestor.parent;
-            if (!ancestor)
-                return;
-            const top = item.mapToItem(content.contentItem, 0, 0).y;
-            const bottom = top + item.height;
-            if (bottom > contentY + height - bottomMargin)
-                contentY = bottom - height + bottomMargin;
-            if (top < contentY + topMargin)
-                contentY = top - topMargin;
-        }
-        onHeightChanged: Qt.callLater(revealFocus)
-        Connections {
-            target: root.Window.window
-            function onActiveFocusItemChanged(): void {
-                Qt.callLater(content.revealFocus);
+
+            TabularText {
+                text: prompt.requester !== "" ? prompt.requester + " · " + prompt.actionId : prompt.actionId
+                // Both halves are derived from the requesting process.
+                textFormat: Text.PlainText
+                color: Appearance.muted
+                font.pixelSize: Tokens.font_size_label_m
+                elide: Text.ElideMiddle
+                Layout.fillWidth: true
             }
         }
         ColumnLayout {
@@ -294,84 +263,74 @@ FocusScope {
                 AuthText {
                     id: resourceLabel
                     anchors.fill: parent
-                    anchors.margins: 8
-                    anchors.leftMargin: 10
-                    text: root.resourceText
-                    font.family: Tokens.font_family_mono
-                }
-            }
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.topMargin: Appearance.compact ? 16 : 20
-                implicitHeight: 1
-                color: Appearance.outline
-            }
-            RowLayout {
-                Layout.fillWidth: true
-                Layout.topMargin: Appearance.compact ? 12 : 16
-                spacing: 11
-                Rectangle {
-                    Layout.preferredWidth: 36
-                    Layout.preferredHeight: 36
-                    radius: Appearance.radius * .55
-                    color: Qt.tint(Appearance.recess, Qt.alpha(Appearance.stops[2], .13))
-                    border.color: Qt.alpha(Appearance.stops[2], .4)
-                    AuthText {
-                        anchors.centerIn: parent
-                        text: root.identityName.slice(0, 1)
-                        size: 16
+                    radius: Tokens.radius_edge
+                    color: "transparent"
+                    border.width: 1
+                    border.color: prompt.errorText !== "" ? Spectrum.hot : (field.activeFocus ? Spectrum.focus : Appearance.outline)
+                    opacity: Math.max(field.activeFocus || prompt.errorText !== "" ? Tokens.stroke_active : Tokens.stroke_resting, fieldEdge.pulseBoost)
+
+                    Behavior on border.color {
+                        ColorAnimation {
+                            duration: Motion.duration_enter_content
+                            easing: Motion.reveal
+                        }
                     }
                 }
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    spacing: 0
-                    AuthText {
-                        text: qsTr("Authenticate as")
-                        color: Appearance.muted
-                        Layout.fillWidth: true
+
+                // Wrong password: a rose pulse on the field edge (A3 §9c).
+                SequentialAnimation {
+                    id: fieldPulse
+
+                    NumberAnimation {
+                        target: fieldEdge
+                        property: "pulseBoost"
+                        to: 1.4
+                        duration: Motion.duration_tick
+                        easing: Motion.tick
                     }
-                    AuthText {
-                        text: root.identityName
-                        size: 16
-                        visible: root.identities.length <= 1
-                        Layout.fillWidth: true
+                    NumberAnimation {
+                        target: fieldEdge
+                        property: "pulseBoost"
+                        to: 0
+                        duration: Motion.duration_release
+                        easing: Motion.release
                     }
-                    ShellComboBox {
-                        id: identityChoice
-                        objectName: "polkitIdentity"
-                        Layout.fillWidth: true
-                        Layout.topMargin: 5
-                        visible: root.identities.length > 1
-                        enabled: root.current && !root.busy && !root.success
-                        model: root.identities.map(identity => String(identity).replace(/^unix-user:/, ""))
-                        currentIndex: root.selectedIdentity
-                        displayText: root.identityName
-                        implicitHeight: 36
-                        labelSize: 14
-                        Accessible.name: qsTr("Authenticate as")
-                        onActivated: index => {
-                            if (!root.current)
-                                return;
-                            root.resetInput();
-                            root.agent.selectIdentity(index);
-                        }
-                        KeyNavigation.tab: passwordField.field
-                        KeyNavigation.backtab: submitButton.enabled ? submitButton : cancelButton
-                        indicator: ShellIcon {
-                            source: "go-down"
-                            color: Appearance.muted
-                            width: 14
-                            height: 14
-                            x: identityChoice.width - width - 10
-                            y: (identityChoice.height - height) / 2
-                        }
-                        background: Rectangle {
-                            implicitHeight: 36
-                            radius: Appearance.radius * .4
-                            color: Appearance.recess
-                            border.color: identityChoice.visualFocus ? Appearance.text : Appearance.outline
-                        }
-                    }
+                }
+
+                TextInput {
+                    id: field
+
+                    anchors.fill: parent
+                    anchors.leftMargin: Tokens.spacing_m
+                    anchors.rightMargin: Tokens.spacing_m
+                    verticalAlignment: TextInput.AlignVCenter
+                    clip: true
+                    focus: true
+                    echoMode: prompt.echo ? TextInput.Normal : TextInput.Password
+                    passwordCharacter: "•"
+                    inputMethodHints: prompt.echo ? Qt.ImhNone : (Qt.ImhHiddenText | Qt.ImhSensitiveData | Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText)
+                    color: Appearance.text
+                    selectionColor: Spectrum.hot
+                    selectedTextColor: Appearance.text
+                    font.family: Tokens.font_family_ui
+                    font.pixelSize: Tokens.font_size_body_l
+                    Accessible.role: Accessible.EditableText
+                    Accessible.name: prompt.fieldPrompt
+                    onAccepted: prompt.submit()
+                }
+
+                Text {
+                    anchors.left: field.left
+                    anchors.right: field.right
+                    anchors.verticalCenter: field.verticalCenter
+                    text: prompt.fieldPrompt
+                    // PAM supplies this string.
+                    textFormat: Text.PlainText
+                    color: Appearance.muted
+                    font.family: Tokens.font_family_ui
+                    font.pixelSize: Tokens.font_size_body_l
+                    elide: Text.ElideRight
+                    visible: field.text.length === 0
                 }
             }
             AuthText {

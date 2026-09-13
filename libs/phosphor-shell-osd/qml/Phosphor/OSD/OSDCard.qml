@@ -27,6 +27,19 @@ Item {
     Accessible.role: Accessible.AlertMessage
     Accessible.name: showProgress ? qsTr("%1, %2 percent").arg(label).arg(Math.round(_fraction * 100)) : label
 
+    // Track: the whole edge at rest opacity.
+    Rectangle {
+        visible: card.showProgress
+        x: card._vertical ? card.width - 3 : 0
+        y: card._vertical ? 0 : card.height - 3
+        width: card._vertical ? 3 : card.width
+        height: card._vertical ? card.height : 3
+        color: Appearance.text
+        opacity: 0.12 * card.reveal
+    }
+
+    // The band. Grows from its source point (the edge's start) to the
+    // value; `reveal` scales it for enter/retract.
     Rectangle {
         id: band
         property bool shaderAnchor: true
@@ -65,22 +78,58 @@ Item {
         surfacePath: "shell.phosphor.osd"
         focused: card.reveal > 0
     }
+
     ShellSurface {
-        id: bubble
-        width: readout.implicitWidth + 18
-        height: readout.implicitHeight + 12
-        radius: 6
-        shadowed: false
-        x: card._vertical ? card.width - width - 11 : Math.max(0, band._len - width)
-        y: card._vertical ? Math.max(0, card.height - band._len) : card.height - 11 - height
+        x: readout.x - 10
+        y: readout.y - 6
+        width: readout.width + 20
+        height: readout.height + 12
+        radius: Math.min(Appearance.radius, height / 2)
+        accented: false
         opacity: card.reveal
+    }
+
+    // Glyph + readout riding the fill point.
+    Row {
+        id: readout
+
+        spacing: Tokens.spacing_s
+        opacity: card.reveal
+        x: card._vertical ? card.width - width - 8 : Math.max(0, Math.min(card.width - width, band._len - width / 2))
+        y: card._vertical ? Math.max(0, Math.min(card.height - height, card.height - band._len - height / 2)) : card.height - 3 - height - 6
+
+        Loader {
+            anchors.verticalCenter: parent.verticalCenter
+            sourceComponent: card.icon
+        }
+
+        // The readout rides a window's edge with no ground of its own
+        // (A3 §4), so a 1 px outline in the void colour keeps the figure
+        // legible over a light window as well as a dark one.
+        TabularText {
+            anchors.verticalCenter: parent.verticalCenter
+            visible: card.showProgress
+            text: Math.round(card._fraction * 100)
+            font.pixelSize: Tokens.font_size_display_m
+            font.weight: Tokens.font_weight_medium
+            style: Text.Outline
+            styleColor: Appearance.recess
+            tickOnChange: true
+            t: card._fraction
+        }
+
         Text {
-            id: readout
-            anchors.centerIn: parent
-            text: card.showProgress ? qsTr("%1 %2%").arg(card.label).arg(Math.round(card._fraction * 100)) : card.label
-            color: Appearance.text
-            font.family: Tokens.font_family_mono
-            font.pixelSize: 10
+            anchors.verticalCenter: parent.verticalCenter
+            visible: !card.showProgress
+            Accessible.ignored: true
+            text: card.label
+            color: Appearance.muted
+            style: Text.Outline
+            styleColor: Appearance.recess
+            font.family: Tokens.font_family_ui
+            font.pixelSize: Tokens.font_size_label_m
+            font.capitalization: Font.AllUppercase
+            font.letterSpacing: 1
         }
     }
 }
