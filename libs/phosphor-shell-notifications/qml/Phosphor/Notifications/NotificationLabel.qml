@@ -6,7 +6,7 @@ import Phosphor.Theme
 Text {
     color: Appearance.muted
     font.family: Tokens.font_family_ui
-    font.pixelSize: Math.round((10) * Appearance.textScale)
+    font.pixelSize: 10
     textFormat: Text.PlainText
     elide: Text.ElideRight
 }

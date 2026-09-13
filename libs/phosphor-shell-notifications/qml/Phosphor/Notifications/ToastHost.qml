@@ -8,9 +8,13 @@ Item {
     id: host
     property int maxVisible: 3
     property int defaultTimeout: 5000
-    property real spacing: Tokens.spacing_s
-    property real margins: 26
-    // Per-app-rules hook (see header). Null = no rules.
+    property real spacing: 12
+    property real margins: 22
+    property real topInset: Appearance.bottom ? 24 : Appearance.barHeight + 28
+    property real bottomInset: Appearance.bottom ? Appearance.barHeight + 28 : 24
+    property bool bottomEdge: Appearance.bottom
+    property bool previews: Appearance.notificationPreviews
+    property var backend: null
     property var rules: null
     property Component decoration: null
     property string screenName: ""
@@ -106,16 +110,11 @@ Item {
     }
     ListView {
         id: list
-
-        anchors.bottom: parent.bottom
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottomMargin: host.margins
-        verticalLayoutDirection: ListView.BottomToTop
-        width: 360
-        height: Math.max(0, Math.min(contentHeight, parent.height - host.margins * 2))
-        spacing: host.spacing
-        interactive: false
-        clip: false
+        objectName: "arrivalStack"
+        x: Math.max(0, host.width - width - host.margins)
+        y: host.bottomEdge ? host.height - host.bottomInset - height : host.topInset
+        width: Math.min(396, host.width - host.margins * 2)
+        height: Math.max(0, Math.min(contentHeight, host.height - host.topInset - host.bottomInset))
         model: activeModel
         spacing: host.spacing
         clip: true

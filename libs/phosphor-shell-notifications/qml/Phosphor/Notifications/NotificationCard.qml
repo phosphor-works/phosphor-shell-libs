@@ -1,8 +1,6 @@
 // SPDX-FileCopyrightText: 2026 fuddlesworth
 // SPDX-License-Identifier: LGPL-2.1-or-later
 import QtQuick
-import QtQuick.Window
-import QtQuick.Effects
 import QtQuick.Controls
 import QtQuick.Layouts
 import Phosphor.Theme
@@ -128,12 +126,12 @@ FocusScope {
                     Layout.fillWidth: true
                     text: root.notification.appName || qsTr("Notification")
                     color: Appearance.text
-                    font.pixelSize: Math.round((11) * Appearance.textScale)
+                    font.pixelSize: 11
                     font.weight: Font.Medium
                 }
                 NotificationLabel {
                     text: qsTr("New notification")
-                    font.pixelSize: Math.round((8) * Appearance.textScale)
+                    font.pixelSize: 8
                 }
             }
             Rectangle {
@@ -155,11 +153,11 @@ FocusScope {
                 visible: !root.arrival
                 Layout.fillWidth: true
                 text: root.showApp || root.notification.urgency === 2 ? root.notification.appName : root.unread ? qsTr("Unread") : root.notification.live ? qsTr("Received") : qsTr("Saved history")
-                font.pixelSize: Math.round((8) * Appearance.textScale)
+                font.pixelSize: 8
             }
             NotificationLabel {
                 text: root.receivedTime
-                font.pixelSize: Math.round((8) * Appearance.textScale)
+                font.pixelSize: 8
             }
             ShellButton {
                 objectName: "dismissNotification"
@@ -180,7 +178,7 @@ FocusScope {
             visible: root.previews && text.length > 0
             text: root.previews ? root.notification.summary || "" : ""
             color: Appearance.text
-            font.pixelSize: Math.round((root.arrival ? 14 : 12) * Appearance.textScale)
+            font.pixelSize: root.arrival ? 14 : 12
             font.weight: Font.Medium
             wrapMode: Text.Wrap
             maximumLineCount: root.expanded ? 10000 : 2
@@ -191,7 +189,7 @@ FocusScope {
             Layout.fillWidth: true
             visible: root.previews && text.length > 0
             text: root.previews ? root.notification.body || "" : ""
-            font.pixelSize: Math.round((root.arrival ? 11 : 10) * Appearance.textScale)
+            font.pixelSize: root.arrival ? 11 : 10
             lineHeightMode: Text.FixedHeight
             lineHeight: font.pixelSize * 1.7
             wrapMode: Text.Wrap
@@ -225,14 +223,6 @@ FocusScope {
             color: Appearance.recess
             border.color: Appearance.outline
             clip: true
-            Rectangle {
-                id: imageMask
-                anchors.fill: parent
-                radius: parent.radius
-                color: "white"
-                visible: false
-                layer.enabled: true
-            }
             Image {
                 id: attachment
                 objectName: "notificationAttachment"
@@ -241,11 +231,6 @@ FocusScope {
                 source: root.previews ? root.notification.imageSource || "" : ""
                 fillMode: Image.PreserveAspectFit
                 asynchronous: false
-                layer.enabled: true
-                layer.effect: MultiEffect {
-                    maskEnabled: true
-                    maskSource: imageMask
-                }
                 Accessible.role: Accessible.Graphic
                 Accessible.name: root.previews ? qsTr("Notification image") : ""
                 Accessible.ignored: !root.previews
@@ -284,7 +269,7 @@ FocusScope {
                                 if (root.replying)
                                     replyInput.forceActiveFocus();
                             } else if (root.backend)
-                                root.backend.activate(root.notification.id, modelData.key, root.Window.window);
+                                root.backend.invokeAction(root.notification.id, modelData.key);
                         }
                     }
                 }
@@ -316,7 +301,7 @@ FocusScope {
                 color: Appearance.text
                 placeholderTextColor: Appearance.muted
                 font.family: Tokens.font_family_ui
-                font.pixelSize: Math.round((11) * Appearance.textScale)
+                font.pixelSize: 11
                 background: Rectangle {
                     radius: 7
                     color: Appearance.recess
