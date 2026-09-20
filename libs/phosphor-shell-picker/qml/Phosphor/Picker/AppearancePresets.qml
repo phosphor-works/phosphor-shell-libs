@@ -45,7 +45,7 @@ ColumnLayout {
     }
     GridLayout {
         Layout.fillWidth: true
-        columns: root.width < 780 ? 2 : 3
+        columns: 3
         columnSpacing: 16
         rowSpacing: 16
         Repeater {
@@ -57,11 +57,8 @@ ColumnLayout {
                 Layout.preferredWidth: 1
                 Layout.fillHeight: true
                 readonly property var style: modelData.settings
-                readonly property var lookPalette: {
-                    Appearance.settings;
-                    return AppearanceStore.paletteFor(style);
-                }
-                readonly property color base: lookPalette.surface
+                readonly property var palette: AppearanceStore.paletteFor(style)
+                readonly property color base: palette.surface
                 Rectangle {
                     Layout.fillWidth: true
                     implicitHeight: 136
@@ -75,7 +72,7 @@ ColumnLayout {
                         y: 80
                         rotation: -18
                         radius: 65
-                        color: card.lookPalette.card
+                        color: card.palette.card
                     }
                     Rectangle {
                         x: 10
@@ -84,13 +81,13 @@ ColumnLayout {
                         height: 18
                         color: card.base
                         radius: Math.min(6, card.style.radius)
-                        border.color: card.lookPalette.outline
-                        PhosphorMark {
-                            x: 4
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: 18
-                            height: 18
-                            color: card.lookPalette.stops[0]
+                        border.color: card.palette.outline
+                        Text {
+                            x: 7
+                            y: 1
+                            text: "φ"
+                            color: card.palette.stops[0]
+                            font.pixelSize: 13
                         }
                         Rectangle {
                             x: parent.width * .45
@@ -98,7 +95,7 @@ ColumnLayout {
                             width: 24
                             height: 8
                             color: "transparent"
-                            border.color: card.lookPalette.stops[1]
+                            border.color: card.palette.stops[1]
                         }
                     }
                     Rectangle {
@@ -108,7 +105,7 @@ ColumnLayout {
                         height: 61
                         radius: card.style.radius * .4
                         color: card.base
-                        border.color: card.lookPalette.stops[0]
+                        border.color: card.palette.stops[0]
                     }
                     Rectangle {
                         x: parent.width * .59
@@ -117,7 +114,7 @@ ColumnLayout {
                         height: 28
                         radius: card.style.radius * .25
                         color: card.base
-                        border.color: card.lookPalette.stops[2]
+                        border.color: card.palette.stops[2]
                     }
                     Rectangle {
                         x: parent.width * .59
@@ -126,7 +123,7 @@ ColumnLayout {
                         height: 28
                         radius: card.style.radius * .25
                         color: card.base
-                        border.color: card.lookPalette.stops[3]
+                        border.color: card.palette.stops[3]
                     }
                 }
                 RowLayout {

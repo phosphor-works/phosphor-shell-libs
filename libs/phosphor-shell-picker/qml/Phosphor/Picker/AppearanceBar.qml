@@ -31,7 +31,7 @@ Item {
             controlcenter: qsTr("Quick settings"),
             appearance: qsTr("Appearance"),
             power: qsTr("Power"),
-            systemmetrics: qsTr("System stats"),
+            systemmetrics: qsTr("System metrics"),
             audio: qsTr("Audio"),
             battery: qsTr("Battery"),
             bluetooth: qsTr("Bluetooth"),
@@ -58,7 +58,7 @@ Item {
             spacer: "view-split-left-right"
         })
     readonly property var hiddenWidgets: availableWidgets.filter(id => !used.includes(id))
-    implicitHeight: pageLayout.implicitHeight
+    implicitHeight: Math.max(editor.implicitHeight, inspector.implicitHeight)
     function flattened(region) {
         const result = [];
         const groups = layout[region] || [];
@@ -70,13 +70,10 @@ Item {
     function move(region, index) {
         AppearanceStore.moveWidget(chosen, region, index);
     }
-    GridLayout {
-        id: pageLayout
-        columns: root.width < 740 ? 1 : 2
+    RowLayout {
         anchors.left: parent.left
         anchors.right: parent.right
-        columnSpacing: 24
-        rowSpacing: 24
+        spacing: 24
         ColumnLayout {
             id: editor
             Layout.fillWidth: true
@@ -307,8 +304,7 @@ Item {
         }
         LookCard {
             id: inspector
-            Layout.preferredWidth: pageLayout.columns === 1 ? -1 : 236
-            Layout.fillWidth: pageLayout.columns === 1
+            Layout.preferredWidth: 236
             Layout.alignment: Qt.AlignTop
             LookText {
                 text: qsTr("Bar placement")
@@ -410,12 +406,6 @@ Item {
                 setting: "media"
                 label: qsTr("Show media")
                 description: qsTr("Display the current track in the bar.")
-            }
-            ShellButton {
-                Layout.fillWidth: true
-                visible: root.chosen === "controlcenter"
-                text: qsTr("Arrange status icons")
-                onClicked: root.controller.requestPanel("status-icons")
             }
             Rectangle {
                 Layout.fillWidth: true

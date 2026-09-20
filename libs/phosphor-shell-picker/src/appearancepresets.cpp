@@ -32,11 +32,7 @@ bool saveJson(const QString& path, const QJsonObject& object, qsizetype maximum 
 QVariantMap AppearanceLibrary::scopedSettings(const QVariantMap& values, bool wallpaper, bool bar)
 {
     QStringList keys{QStringLiteral("palette"),
-                     QStringLiteral("libraryPaletteName"),
-                     QStringLiteral("libraryPalette"),
                      QStringLiteral("material"),
-                     QStringLiteral("followSystemColorScheme"),
-                     QStringLiteral("darkMaterial"),
                      QStringLiteral("density"),
                      QStringLiteral("radius"),
                      QStringLiteral("gap"),
@@ -52,13 +48,8 @@ QVariantMap AppearanceLibrary::scopedSettings(const QVariantMap& values, bool wa
     if (wallpaper)
         keys.append(QStringLiteral("wallpapers"));
     if (bar)
-        keys.append({QStringLiteral("barLayout"), QStringLiteral("barInset"), QStringLiteral("edge"),
-                     QStringLiteral("media"), QStringLiteral("statsStyle"), QStringLiteral("statsMetrics"),
-                     QStringLiteral("statsMemoryUnit"), QStringLiteral("statsInterval"), QStringLiteral("statsGpuId"),
-                     QStringLiteral("trayIcons"), QStringLiteral("trayLimit"), QStringLiteral("trayAttention"),
-                     QStringLiteral("trayOrder"), QStringLiteral("trayVisibility"), QStringLiteral("statusOrder"),
-                     QStringLiteral("statusVisibility"), QStringLiteral("statusLimit"),
-                     QStringLiteral("statusBatteryPercent")});
+        keys.append(
+            {QStringLiteral("barLayout"), QStringLiteral("barInset"), QStringLiteral("edge"), QStringLiteral("media")});
     QVariantMap result;
     for (const auto& key : keys) {
         if (values.contains(key))
@@ -91,15 +82,10 @@ QVariantList AppearanceLibrary::presets() const
             description = tr("Honey, clay and rose. A compact, grounded look.");
         }
         auto scoped = scopedSettings(settings, false, true);
-        // Built-in styles preserve app visibility choices as well as user fonts, effects and wallpaper colors.
-        for (const auto& key :
-             {QStringLiteral("uiFont"), QStringLiteral("monoFont"), QStringLiteral("textScale"),
-              QStringLiteral("libraryPaletteName"), QStringLiteral("libraryPalette"), QStringLiteral("wallpaperColors"),
-              QStringLiteral("surfacePacks"), QStringLiteral("surfaceEffect"), QStringLiteral("desktopStyle"),
-              QStringLiteral("trayIcons"), QStringLiteral("trayLimit"), QStringLiteral("trayAttention"),
-              QStringLiteral("trayOrder"), QStringLiteral("trayVisibility"), QStringLiteral("statusOrder"),
-              QStringLiteral("statusVisibility"), QStringLiteral("statusLimit"),
-              QStringLiteral("statusBatteryPercent")})
+        // Built-in styles never replace user fonts, effects or current wallpaper colors.
+        for (const auto& key : {QStringLiteral("uiFont"), QStringLiteral("monoFont"), QStringLiteral("textScale"),
+                                QStringLiteral("wallpaperColors"), QStringLiteral("surfacePacks"),
+                                QStringLiteral("surfaceEffect"), QStringLiteral("desktopStyle")})
             scoped.remove(key);
         result.append(QVariantMap{{Id, id},
                                   {RecipeName,

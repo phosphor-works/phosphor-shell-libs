@@ -10,7 +10,7 @@ import Phosphor.Widgets
 GridLayout {
     id: root
     required property var controller
-    columns: width < 640 ? 1 : 2
+    columns: 2
     columnSpacing: 18
     rowSpacing: 18
     component Heading: ColumnLayout {
@@ -30,7 +30,7 @@ GridLayout {
         }
     }
     Rectangle {
-        Layout.columnSpan: root.columns
+        Layout.columnSpan: 2
         Layout.fillWidth: true
         implicitHeight: 200
         radius: Math.max(8, Appearance.radius * .7)
@@ -65,7 +65,6 @@ GridLayout {
             }
         }
         Rectangle {
-            visible: root.width >= 640
             x: parent.width - width - 36
             y: 27
             width: Math.min(335, parent.width * .43)
@@ -242,19 +241,11 @@ GridLayout {
         RowLayout {
             Layout.fillWidth: true
             spacing: 7
-            ShellButton {
-                text: qsTr("Browse palettes")
-                iconName: "color-palette"
-                flat: true
-                onClicked: root.controller.page = "palettes"
-            }
-            Item {
-                Layout.fillWidth: true
-            }
             LookText {
                 text: qsTr("Focus accent")
                 size: 9
                 muted: true
+                Layout.fillWidth: true
             }
             Repeater {
                 model: 4
@@ -471,7 +462,7 @@ GridLayout {
         }
     }
     LookCard {
-        Layout.columnSpan: root.columns
+        Layout.columnSpan: 2
         Layout.fillWidth: true
         Heading {
             title: qsTr("Other surfaces")
@@ -564,7 +555,7 @@ GridLayout {
         }
     }
     LookCard {
-        Layout.columnSpan: root.columns
+        Layout.columnSpan: 2
         Layout.fillWidth: true
         Heading {
             title: qsTr("Surface effects")
@@ -597,7 +588,7 @@ GridLayout {
                     onChosen: value => AppearanceStore.setValue("surfacePacks", value !== "none")
                 }
                 LookText {
-                    text: qsTr("Default effects follow your palette. Per-surface choices in PlasmaZones Decorations take priority.")
+                    text: qsTr("Effects follow your palette. Turning them off keeps your colors and material.")
                     size: 9
                     muted: true
                     Layout.fillWidth: true
