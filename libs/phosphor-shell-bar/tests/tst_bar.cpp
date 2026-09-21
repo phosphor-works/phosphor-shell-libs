@@ -8,8 +8,6 @@
 // SNI registration is also imperative. Only tst_tray.qml starts the Python
 // fixture, on the test runner's isolated session bus.
 
-#include <PhosphorControl/LocalizedContext.h>
-#include <PhosphorServiceUPower/QmlRegistration.h>
 #include <PhosphorServiceIconTheme/QmlRegistration.h>
 #include <PhosphorServiceSni/QmlRegistration.h>
 #include <PhosphorShell/QmlRegistration.h>
@@ -79,8 +77,8 @@ public:
 
     Q_INVOKABLE QVariant call(const QString& method, const QVariantList& arguments)
     {
-        auto request = QDBusMessage::createMethodCall(service(), QStringLiteral("/org/phosphor_works/Test/TrayFixture"),
-                                                      service(), method);
+        auto request =
+            QDBusMessage::createMethodCall(service(), QStringLiteral("/org/phosphor/TrayFixture"), service(), method);
         request.setArguments(arguments);
         const auto reply = QDBusConnection::sessionBus().call(request, QDBus::BlockWithGui, 2500);
         if (reply.type() == QDBusMessage::ErrorMessage) {
@@ -103,7 +101,7 @@ public:
 private:
     static QString service()
     {
-        return QStringLiteral("org.phosphor_works.Test.TrayFixture");
+        return QStringLiteral("org.phosphor.TrayFixture");
     }
     QProcess m_process;
 };
