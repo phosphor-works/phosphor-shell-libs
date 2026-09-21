@@ -74,12 +74,12 @@ FocusScope {
         }
     }
 
-    implicitWidth: root.panelWidth
+    implicitWidth: detailLoader.active ? 410 : root.panelWidth
     // The taller of the two views, not just the grid. A host that sizes
     // itself to this would otherwise clip a detail view taller than the
     // grid behind it, and neither view scrolls or clips, so the overflow
     // would simply be cut off.
-    implicitHeight: Math.max(main.implicitHeight, detail.implicitHeight) + 2 * (Appearance.padding + 1)
+    implicitHeight: detailLoader.active ? (detailLoader.status === Loader.Ready ? detailLoader.item.implicitHeight : 760) : Math.max(main.implicitHeight, detail.implicitHeight) + 2 * (Appearance.padding + 1)
 
     /// Where this surface sits along the screen, 0..1, for the stroke and
     /// the top band. Set by the host from the chip that opened it.
@@ -88,11 +88,13 @@ FocusScope {
 
     ShellSurface {
         id: ground
+        visible: !detailLoader.active
         property bool shaderAnchor: true
         anchors.fill: parent
         railT: root.railT
     }
     DecorationSlot {
+        visible: !detailLoader.active
         anchors.fill: parent
         component: root.decoration
         contentItem: ground
@@ -106,7 +108,6 @@ FocusScope {
 
         property string detailTileId: ""
         property string detailPanelId: ""
-        property Item returnFocus: null
         // Rebuilds are suppressed until construction finishes. Setting
         // `provider` and `tileIds` as initial properties fires both change
         // handlers during initialization, and Component.onCompleted then
@@ -175,10 +176,8 @@ FocusScope {
         const returnFocus = priv.returnFocus;
         priv.detailTileId = "";
         priv.detailPanelId = "";
-        priv.returnFocus = null;
         root.detailClosed(closing);
-        if (root.visible && returnFocus)
-            returnFocus.forceActiveFocus();
+        priv.tiles[closing]?.forceActiveFocus();
     }
 
     // Rebuild every tile from the current provider + tileIds. Called
@@ -255,7 +254,7 @@ FocusScope {
                     // in the same place.
                     const panelId = item.detailPanelId === undefined ? "" : item.detailPanelId;
                     item.detailRequested.connect(function () {
-                        if (panelId !== "")
+                        if (panelId !== "" && !root.detailPanels[panelId])
                             root.panelRequested(panelId);
                         else
                             root.openDetail(id);
@@ -526,17 +525,11 @@ FocusScope {
     }
     Connections {
         target: detailLoader.status === Loader.Ready ? detailLoader.item : null
-        ignoreUnknownSignals: true
         function onBackRequested(): void {
             root.closeDetail();
         }
         function onCloseRequested(): void {
-            root.closeDetail();
             root.closeRequested();
-        }
-        function onPanelRequested(panelId: string): void {
-            if (!root.openPanel(panelId))
-                root.panelRequested(panelId);
         }
     }
 }

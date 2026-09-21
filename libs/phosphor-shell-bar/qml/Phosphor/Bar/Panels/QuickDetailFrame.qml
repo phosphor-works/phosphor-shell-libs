@@ -27,17 +27,6 @@ FocusScope {
     LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft
     LayoutMirroring.childrenInherit: true
 
-    component HeaderButton: ShellButton {
-        implicitWidth: 34
-        implicitHeight: 34
-        foreground: Appearance.muted
-        background: Rectangle {
-            radius: 9
-            color: Qt.alpha(Appearance.text, parent.hovered ? 0.1 : 0.04)
-            border.width: parent.visualFocus ? 1 : 0
-            border.color: Appearance.text
-        }
-    }
     function goBack(): void {
         if (root.cancelTask)
             root.cancelTask();
@@ -77,11 +66,14 @@ FocusScope {
             Layout.fillWidth: true
             Layout.margins: Appearance.compact ? 16 : 18
             spacing: 10
-            HeaderButton {
+            ShellButton {
                 id: back
                 objectName: "detailBack"
                 iconName: "go-previous-symbolic"
                 label: qsTr("Back to quick settings")
+                implicitWidth: 34
+                implicitHeight: 34
+                flat: true
                 onClicked: root.goBack()
             }
             ColumnLayout {
@@ -105,9 +97,12 @@ FocusScope {
                 active: root.headerAction !== null
                 sourceComponent: root.headerAction
             }
-            HeaderButton {
+            ShellButton {
                 iconName: "window-close-symbolic"
                 label: qsTr("Close quick settings")
+                implicitWidth: 34
+                implicitHeight: 34
+                flat: true
                 onClicked: {
                     if (root.cancelTask)
                         root.cancelTask();
@@ -130,10 +125,9 @@ FocusScope {
             contentHeight: body.implicitHeight + root.bodyPadding * 2
             clip: true
             boundsBehavior: Flickable.StopAtBounds
-            interactive: contentHeight > height + 2
+            interactive: contentHeight > height
             Basic.ScrollBar.vertical: Basic.ScrollBar {
                 active: scroller.interactive
-                policy: scroller.interactive ? Basic.ScrollBar.AlwaysOn : Basic.ScrollBar.AlwaysOff
             }
             Column {
                 id: body
