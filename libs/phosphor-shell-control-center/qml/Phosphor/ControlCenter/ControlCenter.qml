@@ -529,6 +529,7 @@ FocusScope {
             root.closeDetail();
         }
         function onCloseRequested(): void {
+            root.closeDetail();
             root.closeRequested();
         }
     }
