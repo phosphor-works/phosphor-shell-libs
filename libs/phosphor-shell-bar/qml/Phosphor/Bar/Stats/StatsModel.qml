@@ -86,7 +86,7 @@ QtObject {
                 gpu: "GPU",
                 memory: "RAM",
                 network: "NET",
-                storage: qsTr("DISK")
+                storage: "SSD"
             })[metric] || "";
     }
     function icon(metric: string): string {
