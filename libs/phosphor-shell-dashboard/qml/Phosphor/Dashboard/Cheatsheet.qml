@@ -180,43 +180,10 @@ FocusScope {
     }
     Rectangle {
         anchors.fill: parent
-        color: Appearance.recess
-        opacity: 0.6
-    }
-
-    FullMap {
-        id: fullMap
-
-        anchors.fill: parent
-        model: root.map
-    }
-
-    // Top-left: `Mode · desktop N`, and the filter while one is typed.
-    Column {
-        anchors.left: parent.left
-        anchors.top: parent.top
-        anchors.margins: Tokens.spacing_xl
-        spacing: Tokens.spacing_xs
-
-        Text {
-            text: root.currentDesktop >= 0 ? qsTr("%1 · desktop %2").arg(root.modeName).arg(root.currentDesktop + 1) : root.modeName
-            color: Appearance.text
-            font.family: Tokens.font_family_ui
-            font.pixelSize: Tokens.font_size_body_m
-        }
-        Row {
-            spacing: Tokens.spacing_xs
-            Text {
-                text: root.filter !== "" ? qsTr("Search") : qsTr("Type to search")
-                color: Appearance.muted
-                font.family: Tokens.font_family_ui
-                font.pixelSize: Tokens.font_size_label_m
-            }
-            TabularText {
-                text: root.filter
-                font.pixelSize: Tokens.font_size_label_m
-                color: Appearance.text
-            }
+        color: Qt.alpha(Appearance.recess, .48)
+        MouseArea {
+            anchors.fill: parent
+            onClicked: root.closeRequested()
         }
     }
     Item {
@@ -243,7 +210,6 @@ FocusScope {
             contentItem: ground
             surfacePath: "shell.phosphor.cheatsheet"
             focused: root.activeFocus
-            layeredStages: true
         }
         MouseArea {
             anchors.fill: parent
@@ -395,64 +361,12 @@ FocusScope {
                     muted: true
                     size: 10
                 }
-            }
-            Behavior on y {
-                NumberAnimation {
-                    duration: Motion.duration_release
-                    easing: Motion.release
-                }
-            }
-        }
-    }
-
-    // The right-edge column: non-spatial chords as 32 px rows, the key in
-    // a pill on the left and the description on the right.
-    Column {
-        id: columnList
-
-        anchors.right: parent.right
-        anchors.top: parent.top
-        anchors.margins: Tokens.spacing_xl
-        width: root.columnWidth
-        spacing: 0
-
-        Text {
-            text: qsTr("Not on the map")
-            color: Appearance.muted
-            font.family: Tokens.font_family_ui
-            font.pixelSize: Tokens.font_size_label_m
-            font.letterSpacing: 1
-            font.capitalization: Font.AllUppercase
-            height: root.rowHeight
-            verticalAlignment: Text.AlignVCenter
-        }
-
-        Repeater {
-            model: root.column
-            delegate: Item {
-                id: row
-
-                required property var modelData
-
-                width: columnList.width
-                height: root.rowHeight
-
-                ChordPill {
-                    id: rowPill
-
-                    anchors.left: parent.left
-                    anchors.verticalCenter: parent.verticalCenter
-                    chord: row.modelData.chord
-                    label: row.modelData.label
-                    assigned: row.modelData.assigned
-                }
-                Text {
-                    anchors.left: rowPill.right
-                    anchors.leftMargin: Tokens.spacing_m
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: row.modelData.label
-                    color: row.modelData.assigned ? Appearance.text : Appearance.muted
+                Basic.CheckBox {
+                    id: assigned
+                    objectName: "shortcutAssignedOnly"
+                    text: qsTr("Assigned only")
+                    checked: root.assignedOnly
+                    onToggled: root.assignedOnly = checked
                     font.family: Tokens.font_family_ui
                     font.pixelSize: 10 * Appearance.textScale
                     palette.windowText: Appearance.muted
