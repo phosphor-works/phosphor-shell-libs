@@ -488,10 +488,4 @@ FocusScope {
         font.pixelSize: Math.round((10) * Appearance.textScale)
         font.letterSpacing: 1
     }
-    component Eyebrow: Text {
-        color: Appearance.muted
-        font.family: Tokens.font_family_ui
-        font.pixelSize: Math.round((10) * Appearance.textScale)
-        font.letterSpacing: 1
-    }
 }

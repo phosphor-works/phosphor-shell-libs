@@ -45,6 +45,7 @@ Item {
     // need the surface stages composited into textures first so the parent
     // transform and opacity are applied to the finished decoration.
     property bool layeredStages: false
+    property real surfaceOpacity: 1.0
 
     // A chain is drawing this surface: the instantiated host reports
     // `decorationDrawing` (SurfaceDecoration's contract: a resolved chain
@@ -88,6 +89,13 @@ Item {
         property: "layeredStages"
         value: slot.layeredStages
         when: loader.item !== null && loader.item.layeredStages !== undefined
+        restoreMode: Binding.RestoreBindingOrValue
+    }
+    Binding {
+        target: loader.item
+        property: "surfaceOpacity"
+        value: slot.surfaceOpacity
+        when: loader.item !== null && loader.item.surfaceOpacity !== undefined
         restoreMode: Binding.RestoreBindingOrValue
     }
 }
