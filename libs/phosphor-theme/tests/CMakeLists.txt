@@ -51,6 +51,11 @@ phosphortheme_add_test(test_palettestore)
 phosphortheme_add_test(test_palettestore_files)
 phosphortheme_add_test(test_palettestore_hotreload)
 phosphortheme_add_test(test_templateengine)
+# The Material 3 role set against a checked-in matugen 4.2 output, so the test
+# does not start matugen.
+phosphortheme_add_test(test_materialroles)
+target_compile_definitions(test_materialroles
+    PRIVATE PHOSPHORTHEME_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures")
 phosphortheme_add_test(test_matugenrunner)
 phosphortheme_add_test(test_fontfaces)
 

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Phosphor Works Team
 // SPDX-License-Identifier: LGPL-2.1-or-later
 #include <PhosphorTheme/AppearanceStore.h>
+#include <PhosphorTheme/IThemeService.h>
 #include <PhosphorTheme/ShellPalette.h>
 #include "phosphortheme_logging.h"
 #include <QDir>
@@ -226,7 +227,7 @@ bool AppearanceStore::validate(const QVariantMap& values, QVariantMap& result)
                     return false;
             }
         } else if (it.key() == QLatin1String("libraryPalette")) {
-            if (it.value().metaType().id() != QMetaType::QVariantMap || it.value().toMap().size() > 48)
+            if (it.value().metaType().id() != QMetaType::QVariantMap || it.value().toMap().size() > MaxPaletteTokens)
                 return false;
             const auto tokens = it.value().toMap();
             static const QRegularExpression tokenName(QStringLiteral("^[a-z][a-z0-9_]{0,63}$"));
@@ -543,7 +544,7 @@ bool AppearanceStore::setValue(const QString& key, const QVariant& value)
 bool AppearanceStore::setLibraryPalette(const QString& name, const QVariantMap& tokens)
 {
     static const QRegularExpression tokenName(QStringLiteral("^[a-z][a-z0-9_]{0,63}$"));
-    if (tokens.size() > 48)
+    if (tokens.size() > MaxPaletteTokens)
         return fail(tr("This palette has too many colors."));
     QVariantMap colors;
     for (auto token = tokens.cbegin(); token != tokens.cend(); ++token) {

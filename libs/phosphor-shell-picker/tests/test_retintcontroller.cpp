@@ -176,10 +176,14 @@ private Q_SLOTS:
         runner.finish(QStringLiteral("/w.png"),
                       {{QString::fromLatin1(TokenNames::Primary), QColor(QStringLiteral("#abcdef"))},
                        {QString::fromLatin1(TokenNames::OnSurface), QColor(QStringLiteral("#fedcba"))},
+                       // A Material 3 role outside the first two is applied too:
+                       // the palette publishes all 50.
+                       {QString::fromLatin1(TokenNames::SurfaceTint), QColor(QStringLiteral("#222222"))},
                        // A key the palette does not publish is never added.
-                       {QStringLiteral("surface_tint"), QColor(QStringLiteral("#111111"))}});
+                       {QStringLiteral("not_a_token"), QColor(QStringLiteral("#111111"))}});
         QVERIFY(store.palette() != original);
-        QVERIFY(!store.palette().contains(QStringLiteral("surface_tint")));
+        QCOMPARE(store.token(QString::fromLatin1(TokenNames::SurfaceTint)), QColor(QStringLiteral("#222222")));
+        QVERIFY(!store.palette().contains(QStringLiteral("not_a_token")));
 
         QSignalSpy changed(&store, &PaletteStore::paletteChanged);
         retint.clearPreview();

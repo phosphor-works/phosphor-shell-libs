@@ -13,11 +13,11 @@
 #include <QString>
 #include <QTimer>
 
-// Token-mapping policy. Matugen emits Material 3 token names. Most of
-// them align with Phosphor's snake_case palette directly. Tokens we
-// don't expose in TokenNames pass through unchanged. Examples include
-// surface_dim, scrim, and the inverse_* triad. PaletteStore stores
-// them and Theme.qml ignores them. Phosphor extensions absent from
+// Token-mapping policy. Matugen emits Material 3 token names, and
+// TokenNames::MaterialRoles has the same 50 names in the same snake_case
+// (tests/test_materialroles.cpp compares the two). A token that is not in
+// TokenNames passes through unchanged: PaletteStore stores it and
+// Theme.qml has no accessor for it. Phosphor extensions absent from
 // matugen keep their previous value thanks to PaletteStore's merge
 // semantics. Those extensions are brand_stop_0 through brand_stop_3
 // and the ANSI status colors. No name remapping happens here. If

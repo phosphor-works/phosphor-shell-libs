@@ -9,7 +9,14 @@
 #include <QString>
 #include <QVariantMap>
 
+#include <array>
+
 namespace PhosphorTheme {
+
+// The largest number of tokens that a palette can hold. The full set is the
+// 50 Material 3 roles, the 7 status colors and the 4 brand stops. The limit
+// leaves room for more, and it stops a file that is not a palette.
+inline constexpr qsizetype MaxPaletteTokens = 96;
 
 // The set of token names a service must publish. Snake_case mirrors the
 // canonical Phosphor palette (published at
@@ -21,35 +28,126 @@ namespace PhosphorTheme {
 // templates / tests catch up afterwards.
 struct PHOSPHORTHEME_EXPORT TokenNames
 {
+    // The 50 color roles of Material 3, with the names that matugen 4.2
+    // gives. MaterialRoles below lists them all.
+
     // Surfaces (M3 surface ramp).
     static constexpr auto Background = "background";
+    static constexpr auto OnBackground = "on_background";
     static constexpr auto Surface = "surface";
+    static constexpr auto SurfaceDim = "surface_dim";
+    static constexpr auto SurfaceBright = "surface_bright";
+    static constexpr auto SurfaceContainerLowest = "surface_container_lowest";
+    static constexpr auto SurfaceContainerLow = "surface_container_low";
     static constexpr auto SurfaceContainer = "surface_container";
     static constexpr auto SurfaceContainerHigh = "surface_container_high";
+    static constexpr auto SurfaceContainerHighest = "surface_container_highest";
     static constexpr auto SurfaceVariant = "surface_variant";
     static constexpr auto OnSurface = "on_surface";
     static constexpr auto OnSurfaceVariant = "on_surface_variant";
+    static constexpr auto SurfaceTint = "surface_tint";
+    static constexpr auto InverseSurface = "inverse_surface";
+    static constexpr auto InverseOnSurface = "inverse_on_surface";
 
     // Accents (M3 primary / secondary / tertiary).
     static constexpr auto Primary = "primary";
     static constexpr auto OnPrimary = "on_primary";
     static constexpr auto PrimaryContainer = "primary_container";
     static constexpr auto OnPrimaryContainer = "on_primary_container";
+    static constexpr auto InversePrimary = "inverse_primary";
     static constexpr auto Secondary = "secondary";
     static constexpr auto OnSecondary = "on_secondary";
     static constexpr auto SecondaryContainer = "secondary_container";
+    static constexpr auto OnSecondaryContainer = "on_secondary_container";
     static constexpr auto Tertiary = "tertiary";
     static constexpr auto OnTertiary = "on_tertiary";
     static constexpr auto TertiaryContainer = "tertiary_container";
+    static constexpr auto OnTertiaryContainer = "on_tertiary_container";
+
+    // Fixed accents. A fixed role has the same value in a dark and a light
+    // scheme.
+    static constexpr auto PrimaryFixed = "primary_fixed";
+    static constexpr auto PrimaryFixedDim = "primary_fixed_dim";
+    static constexpr auto OnPrimaryFixed = "on_primary_fixed";
+    static constexpr auto OnPrimaryFixedVariant = "on_primary_fixed_variant";
+    static constexpr auto SecondaryFixed = "secondary_fixed";
+    static constexpr auto SecondaryFixedDim = "secondary_fixed_dim";
+    static constexpr auto OnSecondaryFixed = "on_secondary_fixed";
+    static constexpr auto OnSecondaryFixedVariant = "on_secondary_fixed_variant";
+    static constexpr auto TertiaryFixed = "tertiary_fixed";
+    static constexpr auto TertiaryFixedDim = "tertiary_fixed_dim";
+    static constexpr auto OnTertiaryFixed = "on_tertiary_fixed";
+    static constexpr auto OnTertiaryFixedVariant = "on_tertiary_fixed_variant";
 
     // Error.
     static constexpr auto Error = "error";
     static constexpr auto OnError = "on_error";
     static constexpr auto ErrorContainer = "error_container";
+    static constexpr auto OnErrorContainer = "on_error_container";
 
-    // Outline.
+    // Outline, shadow and scrim.
     static constexpr auto Outline = "outline";
     static constexpr auto OutlineVariant = "outline_variant";
+    static constexpr auto Shadow = "shadow";
+    static constexpr auto Scrim = "scrim";
+
+    // The seed of the scheme.
+    static constexpr auto SourceColor = "source_color";
+
+    // Every Material 3 role above. The built-in palette and each built-in
+    // preset hold all of them, and Theme.qml has one accessor for each.
+    static constexpr std::array<const char*, 50> MaterialRoles{
+        Background,
+        OnBackground,
+        Surface,
+        SurfaceDim,
+        SurfaceBright,
+        SurfaceContainerLowest,
+        SurfaceContainerLow,
+        SurfaceContainer,
+        SurfaceContainerHigh,
+        SurfaceContainerHighest,
+        SurfaceVariant,
+        OnSurface,
+        OnSurfaceVariant,
+        SurfaceTint,
+        InverseSurface,
+        InverseOnSurface,
+        Primary,
+        OnPrimary,
+        PrimaryContainer,
+        OnPrimaryContainer,
+        InversePrimary,
+        Secondary,
+        OnSecondary,
+        SecondaryContainer,
+        OnSecondaryContainer,
+        Tertiary,
+        OnTertiary,
+        TertiaryContainer,
+        OnTertiaryContainer,
+        PrimaryFixed,
+        PrimaryFixedDim,
+        OnPrimaryFixed,
+        OnPrimaryFixedVariant,
+        SecondaryFixed,
+        SecondaryFixedDim,
+        OnSecondaryFixed,
+        OnSecondaryFixedVariant,
+        TertiaryFixed,
+        TertiaryFixedDim,
+        OnTertiaryFixed,
+        OnTertiaryFixedVariant,
+        Error,
+        OnError,
+        ErrorContainer,
+        OnErrorContainer,
+        Outline,
+        OutlineVariant,
+        Shadow,
+        Scrim,
+        SourceColor,
+    };
 
     // Status (drawn from the ANSI 16 ramp).
     static constexpr auto Success = "success";
