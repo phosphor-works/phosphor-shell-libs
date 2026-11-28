@@ -41,6 +41,10 @@ QtObject {
         const merged = Object.assign({}, base, selected);
         if (selected.background === undefined)
             merged.background = selected.surface;
+        // The tint of a library palette follows its own primary, not the
+        // tint of the palette below it. See surface_tint.
+        if (selected.surface_tint === undefined)
+            delete merged.surface_tint;
         return merged;
     }
     // Sentinel for a missing token. Bright magenta is impossible to
@@ -49,10 +53,18 @@ QtObject {
     // pixel buffer.
     readonly property color missingTokenColor: "#ff00ff"
     // ─── Surfaces ────────────────────────────────────────────────────────
+    // The 50 Material 3 roles follow, one accessor for each name in
+    // TokenNames::MaterialRoles.
     readonly property color background: _t("background")
+    readonly property color on_background: _t("on_background")
     readonly property color surface: _t("surface")
+    readonly property color surface_dim: _t("surface_dim")
+    readonly property color surface_bright: _t("surface_bright")
+    readonly property color surface_container_lowest: _t("surface_container_lowest")
+    readonly property color surface_container_low: _t("surface_container_low")
     readonly property color surface_container: _t("surface_container")
     readonly property color surface_container_high: _t("surface_container_high")
+    readonly property color surface_container_highest: _t("surface_container_highest")
     readonly property color surface_variant: _t("surface_variant")
     readonly property color on_surface: _t("on_surface")
     readonly property color on_surface_variant: _t("on_surface_variant")
@@ -65,24 +77,49 @@ QtObject {
     // directly (not _t) to keep the primary fallback instead of the
     // missing-token magenta sentinel; both reads stay binding-tracked.
     readonly property color surface_tint: palette["surface_tint"] !== undefined ? palette["surface_tint"] : primary
+    readonly property color inverse_surface: _t("inverse_surface")
+    readonly property color inverse_on_surface: _t("inverse_on_surface")
     // ─── Accents ─────────────────────────────────────────────────────────
     readonly property color primary: _t("primary")
     readonly property color on_primary: _t("on_primary")
     readonly property color primary_container: _t("primary_container")
     readonly property color on_primary_container: _t("on_primary_container")
+    readonly property color inverse_primary: _t("inverse_primary")
     readonly property color secondary: _t("secondary")
     readonly property color on_secondary: _t("on_secondary")
     readonly property color secondary_container: _t("secondary_container")
+    readonly property color on_secondary_container: _t("on_secondary_container")
     readonly property color tertiary: _t("tertiary")
     readonly property color on_tertiary: _t("on_tertiary")
     readonly property color tertiary_container: _t("tertiary_container")
+    readonly property color on_tertiary_container: _t("on_tertiary_container")
+    // ─── Fixed accents ───────────────────────────────────────────────────
+    // A fixed role has the same value in a dark and a light scheme.
+    readonly property color primary_fixed: _t("primary_fixed")
+    readonly property color primary_fixed_dim: _t("primary_fixed_dim")
+    readonly property color on_primary_fixed: _t("on_primary_fixed")
+    readonly property color on_primary_fixed_variant: _t("on_primary_fixed_variant")
+    readonly property color secondary_fixed: _t("secondary_fixed")
+    readonly property color secondary_fixed_dim: _t("secondary_fixed_dim")
+    readonly property color on_secondary_fixed: _t("on_secondary_fixed")
+    readonly property color on_secondary_fixed_variant: _t("on_secondary_fixed_variant")
+    readonly property color tertiary_fixed: _t("tertiary_fixed")
+    readonly property color tertiary_fixed_dim: _t("tertiary_fixed_dim")
+    readonly property color on_tertiary_fixed: _t("on_tertiary_fixed")
+    readonly property color on_tertiary_fixed_variant: _t("on_tertiary_fixed_variant")
     // ─── Error ───────────────────────────────────────────────────────────
     readonly property color error: _t("error")
     readonly property color on_error: _t("on_error")
     readonly property color error_container: _t("error_container")
-    // ─── Outline ─────────────────────────────────────────────────────────
+    readonly property color on_error_container: _t("on_error_container")
+    // ─── Outline, shadow and scrim ───────────────────────────────────────
     readonly property color outline: _t("outline")
     readonly property color outline_variant: _t("outline_variant")
+    readonly property color shadow: _t("shadow")
+    readonly property color scrim: _t("scrim")
+    // ─── Seed ────────────────────────────────────────────────────────────
+    // The color that the scheme was made from.
+    readonly property color source_color: _t("source_color")
     // ─── Status (ANSI 16 derived) ────────────────────────────────────────
     readonly property color success: _t("success")
     readonly property color success_bright: _t("success_bright")

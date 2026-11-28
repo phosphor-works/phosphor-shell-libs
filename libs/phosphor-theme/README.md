@@ -28,7 +28,7 @@ in sync with matugen output, user-edited JSON and in-process producers.
 | Type | Purpose |
 |------|---------|
 | `PhosphorTheme::IThemeService`    | Abstract service. Methods are `palette()`, `token()`, `loadFromJson()`, `loadFromFile()`, `applyTokens()`, `resetToDefaults()` |
-| `PhosphorTheme::TokenNames`       | `constexpr` token name strings. Covers the M3 surface ramp, accents, status ramp, and brand-gradient stops |
+| `PhosphorTheme::TokenNames`       | `constexpr` token name strings. Covers the 50 Material 3 roles (`MaterialRoles` lists them), the status ramp and the brand-gradient stops |
 | `PhosphorTheme::PaletteStore`     | Concrete `IThemeService` with built-in dark defaults, JSON parsing, file watching, and QML singleton registration |
 | `PhosphorTheme::MatugenRunner`    | `QProcess` wrapper around `matugen image <wp> --json hex`. Emits `paletteReady(tokens, wallpaper)` and `failed(wp, reason)` |
 | `PhosphorTheme::TemplateEngine`   | Static renderer for `{{token[.field]}}` substitution. Supports the `hex`, `hexa`, `r`, `g`, `b`, `alpha`, `rgb`, and `rgba` field variants |
@@ -36,6 +36,34 @@ in sync with matugen output, user-edited JSON and in-process producers.
 | `Phosphor.Theme.Tokens`           | Non-color tokens. Spacing, radius, elevation, typography |
 | `Phosphor.Theme.Motion`           | M3 duration tokens plus bezier easing curves named `standard`, `emphasized`, `decelerated`, `accelerated` |
 | `Phosphor.Theme.StateLayer`       | Interactive-state opacities. Properties are `hover`, `focus`, `pressed`, `dragged`, `disabled_content`, `disabled_container` |
+
+## Tokens
+
+The built-in palette holds 61 tokens. `Theme` has one accessor for each, with the same name.
+
+**The 50 Material 3 roles.** These are the role names of matugen 4.2, so a template that is written for matugen can
+render from the built-in palette. `TokenNames::MaterialRoles` lists them.
+
+| Group | Tokens |
+|-------|--------|
+| Surfaces | `background`, `on_background`, `surface`, `surface_dim`, `surface_bright`, `surface_container_lowest`, `surface_container_low`, `surface_container`, `surface_container_high`, `surface_container_highest`, `surface_variant`, `on_surface`, `on_surface_variant`, `surface_tint`, `inverse_surface`, `inverse_on_surface` |
+| Primary | `primary`, `on_primary`, `primary_container`, `on_primary_container`, `inverse_primary` |
+| Secondary | `secondary`, `on_secondary`, `secondary_container`, `on_secondary_container` |
+| Tertiary | `tertiary`, `on_tertiary`, `tertiary_container`, `on_tertiary_container` |
+| Fixed accents | `primary_fixed`, `primary_fixed_dim`, `on_primary_fixed`, `on_primary_fixed_variant`, and the same four for `secondary` and `tertiary` |
+| Error | `error`, `on_error`, `error_container`, `on_error_container` |
+| Outline, shadow and scrim | `outline`, `outline_variant`, `shadow`, `scrim` |
+| Seed | `source_color` |
+
+**The Phosphor extensions.** matugen does not give these.
+
+| Group | Tokens |
+|-------|--------|
+| Status | `success`, `success_bright`, `warning`, `warning_bright`, `error_bright`, `info`, `info_bright` |
+| Brand gradient | `brand_stop_0`, `brand_stop_1`, `brand_stop_2`, `brand_stop_3` |
+
+The values of the built-in palette are `[roles.dark]` of `palette/phosphor.toml` in the branding repository. A
+palette can hold `MaxPaletteTokens` tokens at most.
 
 ## Use
 
@@ -129,6 +157,10 @@ PhosphorTheme::TemplateEngine::renderFile(
 - **Merge, not replace.** `loadFromJson` and `applyTokens` insert the supplied tokens over the active map. A token
   that the new payload does not have keeps its previous value. Matugen does not give brand-gradient and ANSI status
   colors. Thus those Phosphor extensions keep their previous values when the wallpaper changes.
+- **A partial palette mixes two schemes.** The merge keeps each role that a payload leaves out. The built-in palette
+  and the built-in presets set all 50 Material 3 roles for this reason. A palette file with fewer roles keeps the
+  other roles of the palette that was active before it. This includes `surface_tint`: the built-in palette has that
+  token, so `Theme.surface_tint` follows `primary` only when no palette gave a tint.
 - **Two JSON shapes.** The wrapped form is `{ "tokens": { ... } }`. The flat form is `{ "primary": "...", ... }` at
   the top level. The wrapper leaves room for sibling metadata. If both forms could match, the wrapper wins.
 - **Matugen schema variants.** The parser reads wrapped `colors.{dark,light}`, single-mode `colors.{token}` and bare

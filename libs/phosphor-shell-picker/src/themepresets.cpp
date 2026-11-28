@@ -92,30 +92,62 @@ QVariantMap ThemePresets::lightPalette()
 {
     using PhosphorTheme::TokenNames;
     // The light variant of the picker mock: the spectrum's light stops
-    // (Spectrum.qml's own) on a pale blue ground, navy text.
+    // (Spectrum.qml's own) on a pale blue ground, navy text. It sets each
+    // Material 3 role, so no role of the palette that was active before
+    // stays after the preset is applied.
     return buildPalette({
         {TokenNames::Background, "#F6F9FF"},
+        {TokenNames::OnBackground, "#0B1730"},
         {TokenNames::Surface, "#EEF3FF"},
+        {TokenNames::SurfaceDim, "#CBD5F0"},
+        {TokenNames::SurfaceBright, "#FFFFFF"},
+        {TokenNames::SurfaceContainerLowest, "#FFFFFF"},
+        {TokenNames::SurfaceContainerLow, "#F2F6FF"},
         {TokenNames::SurfaceContainer, "#E8EEFF"},
         {TokenNames::SurfaceContainerHigh, "#DCE5FB"},
+        {TokenNames::SurfaceContainerHighest, "#D0DAF4"},
         {TokenNames::SurfaceVariant, "#CBD5F0"},
         {TokenNames::OnSurface, "#0B1730"},
         {TokenNames::OnSurfaceVariant, "#475569"},
+        {TokenNames::SurfaceTint, "#3B82F6"},
+        {TokenNames::InverseSurface, "#0B1730"},
+        {TokenNames::InverseOnSurface, "#EEF3FF"},
         {TokenNames::Primary, "#3B82F6"},
         {TokenNames::OnPrimary, "#FFFFFF"},
         {TokenNames::PrimaryContainer, "#DBEAFE"},
         {TokenNames::OnPrimaryContainer, "#1E3A8A"},
+        {TokenNames::InversePrimary, "#93C5FD"},
         {TokenNames::Secondary, "#7C3AED"},
         {TokenNames::OnSecondary, "#FFFFFF"},
         {TokenNames::SecondaryContainer, "#EDE9FE"},
+        {TokenNames::OnSecondaryContainer, "#4C1D95"},
         {TokenNames::Tertiary, "#0EA5E9"},
         {TokenNames::OnTertiary, "#FFFFFF"},
         {TokenNames::TertiaryContainer, "#E0F2FE"},
+        {TokenNames::OnTertiaryContainer, "#0C4A6E"},
+        // The fixed roles are the matugen 4.2 scheme-fidelity values for
+        // each accent above as the seed.
+        {TokenNames::PrimaryFixed, "#D8E2FF"},
+        {TokenNames::PrimaryFixedDim, "#ADC6FF"},
+        {TokenNames::OnPrimaryFixed, "#001A42"},
+        {TokenNames::OnPrimaryFixedVariant, "#004395"},
+        {TokenNames::SecondaryFixed, "#EADDFF"},
+        {TokenNames::SecondaryFixedDim, "#D2BBFF"},
+        {TokenNames::OnSecondaryFixed, "#25005A"},
+        {TokenNames::OnSecondaryFixedVariant, "#5A00C6"},
+        {TokenNames::TertiaryFixed, "#C9E6FF"},
+        {TokenNames::TertiaryFixedDim, "#89CEFF"},
+        {TokenNames::OnTertiaryFixed, "#001E2F"},
+        {TokenNames::OnTertiaryFixedVariant, "#004C6E"},
         {TokenNames::Error, "#E11D48"},
         {TokenNames::OnError, "#FFFFFF"},
         {TokenNames::ErrorContainer, "#FFE4E6"},
+        {TokenNames::OnErrorContainer, "#881337"},
         {TokenNames::Outline, "#94A3B8"},
         {TokenNames::OutlineVariant, "#CBD5E1"},
+        {TokenNames::Shadow, "#000000"},
+        {TokenNames::Scrim, "#000000"},
+        {TokenNames::SourceColor, "#3B82F6"},
         {TokenNames::Success, "#059669"},
         {TokenNames::SuccessBright, "#10B981"},
         {TokenNames::Warning, "#D97706"},
@@ -142,11 +174,45 @@ QVariantList ThemePresets::swatchesFor(const QVariantMap& tokens)
 
 bool ThemePresets::isCompletePalette(const QVariantMap& tokens) const
 {
-    // The light palette contains every standard token. Brand stops are
-    // optional because the shell can derive them from the accent colors.
-    static const QVariantMap required = lightPalette();
-    for (auto it = required.cbegin(); it != required.cend(); ++it) {
-        if (!tokens.value(it.key()).value<QColor>().isValid()) {
+    // The tokens that a palette must have before Appearance offers it: the
+    // 22 Material 3 roles that the shell reads for its own surfaces, and the
+    // 7 status colors. The other Material 3 roles are optional in a palette
+    // file, and so are the brand stops, which the shell can derive from the
+    // accent colors.
+    using PhosphorTheme::TokenNames;
+    static constexpr const char* required[] = {
+        TokenNames::Background,
+        TokenNames::Surface,
+        TokenNames::SurfaceContainer,
+        TokenNames::SurfaceContainerHigh,
+        TokenNames::SurfaceVariant,
+        TokenNames::OnSurface,
+        TokenNames::OnSurfaceVariant,
+        TokenNames::Primary,
+        TokenNames::OnPrimary,
+        TokenNames::PrimaryContainer,
+        TokenNames::OnPrimaryContainer,
+        TokenNames::Secondary,
+        TokenNames::OnSecondary,
+        TokenNames::SecondaryContainer,
+        TokenNames::Tertiary,
+        TokenNames::OnTertiary,
+        TokenNames::TertiaryContainer,
+        TokenNames::Error,
+        TokenNames::OnError,
+        TokenNames::ErrorContainer,
+        TokenNames::Outline,
+        TokenNames::OutlineVariant,
+        TokenNames::Success,
+        TokenNames::SuccessBright,
+        TokenNames::Warning,
+        TokenNames::WarningBright,
+        TokenNames::ErrorBright,
+        TokenNames::Info,
+        TokenNames::InfoBright,
+    };
+    for (const char* name : required) {
+        if (!tokens.value(QString::fromLatin1(name)).value<QColor>().isValid()) {
             return false;
         }
     }
@@ -195,7 +261,8 @@ QVariantMap ThemePresets::readPaletteFile(const QString& path)
             tokens.insert(it.key(), color);
         }
     }
-    if (tokens.size() > 48 || !tokens.contains(QString::fromLatin1(PhosphorTheme::TokenNames::Surface))
+    if (tokens.size() > PhosphorTheme::MaxPaletteTokens
+        || !tokens.contains(QString::fromLatin1(PhosphorTheme::TokenNames::Surface))
         || !tokens.contains(QString::fromLatin1(PhosphorTheme::TokenNames::Primary))) {
         return {};
     }

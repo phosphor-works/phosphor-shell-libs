@@ -13,8 +13,8 @@ namespace PhosphorThemeDemo {
 // Hand-curated contrasting palettes used to demonstrate live retinting
 // without depending on matugen or an on-disk JSON.
 //
-// Each preset is a fully populated token map (all M3 + ANSI 16 + brand
-// stops) so applying one through `PaletteStore::applyTokens` retints
+// Each preset is a fully populated token map (the 50 M3 roles + the status
+// colors + brand stops) so applying one through `PaletteStore::applyTokens` retints
 // every bound surface in one shot, same code path the matugen runner
 // uses when a wallpaper changes.
 //

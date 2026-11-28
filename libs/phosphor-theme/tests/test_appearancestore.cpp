@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Phosphor Works Team
 // SPDX-License-Identifier: LGPL-2.1-or-later
 #include <PhosphorTheme/AppearanceStore.h>
+#include <PhosphorTheme/IThemeService.h>
+#include <PhosphorTheme/PaletteStore.h>
 #include <PhosphorTheme/ShellPalette.h>
 #include <QDir>
 #include <QFile>
@@ -15,6 +17,25 @@ class TestAppearanceStore : public QObject
 {
     Q_OBJECT
 private Q_SLOTS:
+    void libraryPaletteTakesTheFullTokenSet()
+    {
+        QTemporaryDir dir;
+        AppearanceStore store(dir.filePath(QStringLiteral("appearance.json")));
+        // The built-in palette is the full set: the 50 Material 3 roles, the
+        // 7 status colors and the 4 brand stops.
+        const QVariantMap full = PhosphorTheme::PaletteStore::defaultPalette();
+        QCOMPARE(full.size(), 61);
+        QVERIFY(store.setLibraryPalette(QStringLiteral("Phosphor"), full));
+        QCOMPARE(store.values().value(QStringLiteral("libraryPalette")).toMap().size(), 61);
+
+        QVariantMap tooMany = full;
+        for (int i = 0; tooMany.size() <= PhosphorTheme::MaxPaletteTokens; ++i) {
+            tooMany.insert(QStringLiteral("extra_%1").arg(i), QColor(Qt::black));
+        }
+        const auto saved = store.values();
+        QVERIFY(!store.setLibraryPalette(QStringLiteral("Phosphor"), tooMany));
+        QCOMPARE(store.values(), saved);
+    }
     void libraryPalettePreviewsPersistsAndValidates()
     {
         QTemporaryDir dir;

@@ -13,6 +13,8 @@
 #include <QColor>
 #include <QDir>
 #include <QFile>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
@@ -93,6 +95,21 @@ private Q_SLOTS:
         QVERIFY(ThemePresets::darkPalette().contains(QString::fromLatin1(TokenNames::BrandStop0)));
     }
 
+    void builtInsSetEveryMaterialRole()
+    {
+        // A built-in preset that left a role out kept the value of the
+        // palette before it, and the result mixed two schemes.
+        const QVariantMap dark = ThemePresets::darkPalette();
+        const QVariantMap light = ThemePresets::lightPalette();
+        for (const char* name : TokenNames::MaterialRoles) {
+            const QString role = QString::fromLatin1(name);
+            QVERIFY2(dark.value(role).value<QColor>().isValid(), name);
+            QVERIFY2(light.value(role).value<QColor>().isValid(), name);
+        }
+        QVERIFY(dark.size() <= PhosphorTheme::MaxPaletteTokens);
+        QVERIFY(light.size() <= PhosphorTheme::MaxPaletteTokens);
+    }
+
     void appearanceRequiresCompleteStandardColors()
     {
         ThemePresets presets;
@@ -101,6 +118,43 @@ private Q_SLOTS:
         QVERIFY(presets.isCompletePalette(ThemePresets::darkPalette()));
         QVERIFY(presets.isCompletePalette(ThemePresets::lightPalette()));
         QVERIFY(!presets.isCompletePalette(presets.tokensFor(QStringLiteral("Ember"))));
+
+        // A palette file needs the roles that the shell reads and the status
+        // colors. It does not need the other Material 3 roles.
+        QVariantMap core = ThemePresets::lightPalette();
+        for (const char* optional :
+             {TokenNames::OnBackground, TokenNames::SurfaceDim, TokenNames::SurfaceContainerHighest,
+              TokenNames::InversePrimary, TokenNames::PrimaryFixed, TokenNames::Scrim, TokenNames::SourceColor}) {
+            QVERIFY(core.remove(QString::fromLatin1(optional)) == 1);
+        }
+        QVERIFY(presets.isCompletePalette(core));
+        QVERIFY(core.remove(QString::fromLatin1(TokenNames::Warning)) == 1);
+        QVERIFY(!presets.isCompletePalette(core));
+    }
+
+    void fileWithTheFullTokenSetIsOffered()
+    {
+        // 61 tokens: the 50 roles, the 7 status colors and the 4 brand stops.
+        const QVariantMap full = ThemePresets::darkPalette();
+        QCOMPARE(full.size(), 61);
+        QJsonObject tokens;
+        for (auto it = full.cbegin(); it != full.cend(); ++it) {
+            tokens.insert(it.key(), it.value().value<QColor>().name(QColor::HexRgb));
+        }
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        QFile file(QDir(directory.path()).filePath(QStringLiteral("Full.json")));
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        QVERIFY(file.write(QJsonDocument(QJsonObject{{QStringLiteral("tokens"), tokens}}).toJson()) > 0);
+        file.close();
+
+        ThemePresets presets;
+        presets.setDirectory(directory.path());
+        presets.rescan();
+        QCOMPARE(names(presets),
+                 (QStringList{QStringLiteral("Dark"), QStringLiteral("Light"), QStringLiteral("Full")}));
+        QCOMPARE(presets.tokensFor(QStringLiteral("Full")).size(), 61);
+        QVERIFY(presets.isCompletePalette(presets.tokensFor(QStringLiteral("Full"))));
     }
 
     void missingDirectoryGivesTheBuiltInsOnly()
