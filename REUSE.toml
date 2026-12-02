@@ -1,0 +1,51 @@
+# SPDX-FileCopyrightText: 2026 Phosphor Works Team
+# SPDX-License-Identifier: CC0-1.0
+#
+# Licenses for files that cannot carry an SPDX header, and for the Wayland
+# protocol files of other projects, which keep their own license.
+
+version = 1
+
+[[annotations]]
+path = [".claude/settings.json", ".gitignore", "CMakePresets.json", "flake.lock"]
+SPDX-FileCopyrightText = "2026 Phosphor Works Team"
+SPDX-License-Identifier = "CC0-1.0"
+
+# Test fixtures: JSON has no comment syntax, and some fixtures are files
+# that a test reads by name only.
+[[annotations]]
+path = ["libs/phosphor-shell-picker/tests/fixtures/**", "libs/phosphor-theme/tests/fixtures/*.json"]
+SPDX-FileCopyrightText = "2026 Phosphor Works Team"
+SPDX-License-Identifier = "LGPL-2.1-or-later"
+
+# The fixture names its license in a "_comment" string, which REUSE does not
+# read as a tag.
+[[annotations]]
+path = "libs/phosphor-shell/tests/two-screens.json"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Phosphor Works Team"
+SPDX-License-Identifier = "LGPL-2.1-or-later"
+
+# The metadata of an example plugin, with the example.
+[[annotations]]
+path = "examples/phosphor-registry-plugin-demo/plugins/cpu-meter/metadata.json"
+SPDX-FileCopyrightText = "2026 Phosphor Works Team"
+SPDX-License-Identifier = "GPL-3.0-or-later"
+
+# The Phosphor mark, a raster of the brand asset of the branding repository.
+[[annotations]]
+path = "libs/phosphor-shell-widgets/assets/phosphor-mark-512.png"
+SPDX-FileCopyrightText = "2026 Phosphor Works Team"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+# The Wayland protocols, unchanged from their projects. The <copyright>
+# element of each file has its holders and its license text.
+[[annotations]]
+path = "libs/phosphor-service-nightlight/protocols/wlr-gamma-control-unstable-v1.xml"
+SPDX-FileCopyrightText = ["2015 Giulio camuffo", "2018 Simon Ser"]
+SPDX-License-Identifier = "HPND-sell-variant"
+
+[[annotations]]
+path = "libs/phosphor-shell/protocols/ext-workspace-v1.xml"
+SPDX-FileCopyrightText = ["2019 Christopher Billington", "2020 Ilia Bozhinov", "2022 Victoria Brekenfeld"]
+SPDX-License-Identifier = "HPND-sell-variant"
