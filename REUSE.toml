@@ -49,3 +49,9 @@ SPDX-License-Identifier = "HPND-sell-variant"
 path = "libs/phosphor-shell/protocols/ext-workspace-v1.xml"
 SPDX-FileCopyrightText = ["2019 Christopher Billington", "2020 Ilia Bozhinov", "2022 Victoria Brekenfeld"]
 SPDX-License-Identifier = "HPND-sell-variant"
+
+# A wallpaper of the picker, made by the project.
+[[annotations]]
+path = "libs/phosphor-shell-picker/wallpapers/alpine.png"
+SPDX-FileCopyrightText = "2026 Phosphor Works Team"
+SPDX-License-Identifier = "LGPL-2.1-or-later"
