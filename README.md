@@ -85,9 +85,9 @@ functions of phosphor-libs' `cmake/PhosphorSuite.cmake`.
 
 ## Contributing
 
-The suite conventions are in the [workspace](https://github.com/phosphor-works/workspace) repository, in
-`claude/conventions.md`. `CLAUDE.md` gives the layout and the rules of this repository. `lefthook install` sets up
-the Git hooks from `lefthook.yml`. The hooks format the staged files and check the Conventional Commits message.
+[CONTRIBUTING.md](CONTRIBUTING.md) tells how to propose a change, which licenses apply, and how to sign off your
+commits. `CLAUDE.md` gives the layout and the rules of this repository. To set up the shared Git hooks, run
+`lefthook install`.
 
 ## License
 
