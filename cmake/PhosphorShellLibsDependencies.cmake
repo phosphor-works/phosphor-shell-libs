@@ -47,10 +47,10 @@ set(PHOSPHOR_SHELL_LIBS_DEPS phosphor-libs)
 # The phosphor-libs commit (LGPL-2.1-or-later, phosphor-works/phosphor-libs)
 # the shell libraries build against. A commit, not a release, so VERSION is the
 # commit hash.
-set(PHOSPHOR_SHELL_LIBS_DEP_phosphor-libs_VERSION "03f78403efbcaf210c7782fd89a7831817b472d4")
-set(PHOSPHOR_SHELL_LIBS_DEP_phosphor-libs_URL "https://github.com/phosphor-works/phosphor-libs/archive/03f78403efbcaf210c7782fd89a7831817b472d4.tar.gz")
-set(PHOSPHOR_SHELL_LIBS_DEP_phosphor-libs_FILE "phosphor-libs-03f78403efbcaf210c7782fd89a7831817b472d4.tar.gz")
-set(PHOSPHOR_SHELL_LIBS_DEP_phosphor-libs_SHA256 "e4067066fa36cb65681f8d9c3d28da44ff8d6f4352c909b70d00c50a4d06fb07")
+set(PHOSPHOR_SHELL_LIBS_DEP_phosphor-libs_VERSION "f07072a3f69096e65a25b95b7b69d52ccc88e1fe")
+set(PHOSPHOR_SHELL_LIBS_DEP_phosphor-libs_URL "https://github.com/phosphor-works/phosphor-libs/archive/f07072a3f69096e65a25b95b7b69d52ccc88e1fe.tar.gz")
+set(PHOSPHOR_SHELL_LIBS_DEP_phosphor-libs_FILE "phosphor-libs-f07072a3f69096e65a25b95b7b69d52ccc88e1fe.tar.gz")
+set(PHOSPHOR_SHELL_LIBS_DEP_phosphor-libs_SHA256 "77c9c6ab07f4dc2e2af5e115ce4b8c0808bb3900a2a39e798fabc9b08550bae9")
 
 # CPM.cmake itself, the same release phosphor-libs pins, so that tree uses
 # this copy.
@@ -122,11 +122,32 @@ endif()
 
 # ─── Configure mode ──────────────────────────────────────────────────────────
 
+# A package build that builds phosphor-libs on its own, from the commit pinned
+# above, turns this on: the shell libraries then link that installed
+# phosphor-libs, and the tree is not built. Each library finds the packages it
+# links itself. The Nix package does this (nix/package.nix), so that
+# phosphor-libs is a derivation of its own, which CI caches. Nothing checks the
+# commit of the installed libraries: the build that installs them must take the
+# pin from this file.
+option(PHOSPHOR_LIBS_INSTALLED
+    "Link an installed phosphor-libs, built from the pinned commit, instead of building the pinned tree" OFF)
+# The CMake packages of the installed phosphor-libs that the shell libraries
+# link. Found at the top of the tree, because the targets of a package are
+# visible only in the directory that finds it and below, and the targets of one
+# library reach the link of another (a static QML module passes its links on).
+set(PHOSPHOR_SHELL_LIBS_PHOSPHOR_PACKAGES
+    PhosphorAnimation PhosphorAudio PhosphorControl PhosphorDBus PhosphorIpc PhosphorLayer PhosphorLayoutApi
+    PhosphorPaths PhosphorProtocol PhosphorRegistry PhosphorRendering PhosphorServiceIdle PhosphorShaders
+    PhosphorWayland)
+
 # phosphor_shell_libs_add_phosphor_libs()
 #
 # Makes the phosphor-libs targets available, and leaves PHOSPHOR_LIBS_SOURCE_DIR
 # naming the tree in use. A macro, so CPM loads and sets its variables in the
-# caller's scope: call it from the top-level CMakeLists.
+# caller's scope: call it from the top-level CMakeLists. With
+# PHOSPHOR_LIBS_INSTALLED it only unpacks the pinned tree, for its CMake
+# modules (the test helpers), and finds the installed packages
+# (PHOSPHOR_SHELL_LIBS_PHOSPHOR_PACKAGES) in place of adding the targets.
 macro(phosphor_shell_libs_add_phosphor_libs)
     # Asked of a target, not of PHOSPHOR_LIBS_CMAKE_DIR: that is a cache entry,
     # so it outlives the configure that set it, and a reconfigure would take a
@@ -149,7 +170,11 @@ macro(phosphor_shell_libs_add_phosphor_libs)
         set(_psl_dest "${_psl_root}/phosphor-libs-${PHOSPHOR_SHELL_LIBS_DEP_phosphor-libs_VERSION}")
         _phosphor_shell_libs_extract("${_psl_archive}" "${_psl_dest}"
             "${_psl_root}/.phosphor-libs-${PHOSPHOR_SHELL_LIBS_DEP_phosphor-libs_VERSION}-${_psl_have}")
-        add_subdirectory("${_psl_dest}" "${CMAKE_BINARY_DIR}/_deps/phosphor-libs-build")
+        if(PHOSPHOR_LIBS_INSTALLED)
+            set(PHOSPHOR_LIBS_CMAKE_DIR "${_psl_dest}/cmake")
+        else()
+            add_subdirectory("${_psl_dest}" "${CMAKE_BINARY_DIR}/_deps/phosphor-libs-build")
+        endif()
     else()
         if(NOT COMMAND CPMAddPackage)
             if(NOT DEFINED CPM_SOURCE_CACHE AND NOT DEFINED ENV{CPM_SOURCE_CACHE})
@@ -181,20 +206,35 @@ macro(phosphor_shell_libs_add_phosphor_libs)
         endif()
         set(PHOSPHOR_LIBS_GIT_REF "" CACHE STRING
             "Build phosphor-libs from this git branch, tag or commit instead of the pinned archive. Empty: the pin")
+        set(_psl_download_only)
+        if(PHOSPHOR_LIBS_INSTALLED)
+            set(_psl_download_only DOWNLOAD_ONLY YES)
+        endif()
         if(PHOSPHOR_LIBS_GIT_REF)
             CPMAddPackage(NAME phosphor-libs
                           GIT_REPOSITORY "https://github.com/phosphor-works/phosphor-libs.git"
                           GIT_TAG "${PHOSPHOR_LIBS_GIT_REF}"
-                          GIT_SHALLOW NO)
+                          GIT_SHALLOW NO
+                          ${_psl_download_only})
         else()
             CPMAddPackage(NAME phosphor-libs
                           URL "${PHOSPHOR_SHELL_LIBS_DEP_phosphor-libs_URL}"
-                          URL_HASH SHA256=${PHOSPHOR_SHELL_LIBS_DEP_phosphor-libs_SHA256})
+                          URL_HASH SHA256=${PHOSPHOR_SHELL_LIBS_DEP_phosphor-libs_SHA256}
+                          ${_psl_download_only})
+        endif()
+        if(PHOSPHOR_LIBS_INSTALLED)
+            set(PHOSPHOR_LIBS_CMAKE_DIR "${phosphor-libs_SOURCE_DIR}/cmake")
         endif()
     endif()
     if(NOT PHOSPHOR_LIBS_CMAKE_DIR)
         message(FATAL_ERROR "The phosphor-libs tree did not set PHOSPHOR_LIBS_CMAKE_DIR. It is older than the "
                             "commit cmake/PhosphorShellLibsDependencies.cmake pins.")
+    endif()
+    if(PHOSPHOR_LIBS_INSTALLED AND NOT TARGET PhosphorIpc)
+        foreach(_psl_package IN LISTS PHOSPHOR_SHELL_LIBS_PHOSPHOR_PACKAGES)
+            find_package(${_psl_package} CONFIG REQUIRED)
+        endforeach()
+        message(STATUS "phosphor-shell-libs: links the installed phosphor-libs in ${PhosphorPaths_DIR}")
     endif()
     get_filename_component(PHOSPHOR_LIBS_SOURCE_DIR "${PHOSPHOR_LIBS_CMAKE_DIR}/.." ABSOLUTE)
 endmacro()
