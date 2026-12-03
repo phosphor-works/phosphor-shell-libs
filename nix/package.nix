@@ -4,9 +4,9 @@
 # The phosphor-shell-libs package: every shell library, its headers and its
 # CMake package files, built with the phosphor-libs commit
 # cmake/PhosphorShellLibsDependencies.cmake pins, whose libraries the package
-# includes. `withTests` builds and runs the test suite (phosphor-libs'
-# included) in the sandbox, which is what the flake's `checks.<system>.tests`
-# does.
+# includes. The package builds and runs the test suite (phosphor-libs'
+# included) in the sandbox, and the flake's `checks.<system>.tests` is the same
+# derivation. `withTests = false` builds it with no tests.
 {
   lib,
   stdenv,
@@ -32,7 +32,7 @@
   dejavu_fonts,
   src,
   version,
-  withTests ? false,
+  withTests ? true,
 }:
 
 let
@@ -88,7 +88,7 @@ let
   ]);
 in
 stdenv.mkDerivation {
-  pname = if withTests then "phosphor-shell-libs-tests" else "phosphor-shell-libs";
+  pname = "phosphor-shell-libs";
   inherit version src;
 
   nativeBuildInputs = [
