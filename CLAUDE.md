@@ -40,6 +40,11 @@ tree builds on phosphor-libs and nothing else of the suite.
 - `examples/` holds demos and command-line acceptance harnesses. The Nix flake strips it from its source tree. Its
   files are `GPL-3.0-or-later`.
 - `cmake/PhosphorShellLibsDependencies.cmake` pins phosphor-libs. `nix/package.nix` repeats that pin.
+- The Nix package builds the pinned phosphor-libs as a derivation of its own (`nix/phosphor-libs.nix`), links it
+  with `-DPHOSPHOR_LIBS_INSTALLED=ON` and propagates it. The tree is then only unpacked, for its CMake modules, and
+  the root finds the packages that `PHOSPHOR_SHELL_LIBS_PHOSPHOR_PACKAGES` lists
+  (`cmake/PhosphorShellLibsDependencies.cmake`). A library here that links a new phosphor-libs package adds it to
+  that list, or only the Nix build fails.
 
 ## Build and test
 
