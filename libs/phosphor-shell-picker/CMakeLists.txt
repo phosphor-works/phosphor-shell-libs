@@ -50,7 +50,7 @@ endif()
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
 # ═══════════════════════════════════════════════════════════════════════════════
-# QML module, STATIC (in-tree linkable), C++ types included
+# QML module, STATIC, C++ types included
 # ═══════════════════════════════════════════════════════════════════════════════
 
 set(_phosphor_picker_sources
@@ -133,6 +133,7 @@ target_compile_features(PhosphorShellPickerQml PUBLIC cxx_std_20)
 target_include_directories(PhosphorShellPickerQml
     PUBLIC
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+        $<INSTALL_INTERFACE:${KDE_INSTALL_INCLUDEDIR}>
     PRIVATE
         # Qt 6.10+ qmltyperegistrar emits basename #includes in the generated
         # *_qmltyperegistrations.cpp; the header subdirectory must be on the
@@ -173,8 +174,29 @@ if(TARGET PhosphorShellQmlplugin)
     target_link_libraries(PhosphorShellPickerQml PUBLIC PhosphorShellQmlplugin)
 endif()
 
-# No install rules for the STATIC QML module, matching the sibling shell
-# surfaces: it rides in whatever binary links it.
+# ═══════════════════════════════════════════════════════════════════════════════
+# Install
+# ═══════════════════════════════════════════════════════════════════════════════
+#
+# The STATIC QML module and its plugin, in a package of their own, so a program
+# that links an installed phosphor-shell-libs links the same static plugin as
+# a program that adds the tree. The package config finds what the module
+# links (cmake/PhosphorShellLibsQml.cmake).
+
+phosphor_install_devel(FILES
+    include/PhosphorShellPicker/AppearanceLibrary.h
+    include/PhosphorShellPicker/RetintController.h
+    include/PhosphorShellPicker/ThemePresets.h
+    include/PhosphorShellPicker/WallpaperCandidates.h
+    DESTINATION ${KDE_INSTALL_INCLUDEDIR}/PhosphorShellPicker
+)
+
+phosphor_shell_libs_install_qml_package(PhosphorShellPickerQml
+    PACKAGE PhosphorShellPicker
+    VERSION ${PHOSPHORSHELLPICKER_VERSION}
+    QT_COMPONENTS Core Gui Qml Quick
+    PACKAGES PhosphorPaths PhosphorTheme PhosphorShellWidgets PhosphorShell
+)
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # Tests

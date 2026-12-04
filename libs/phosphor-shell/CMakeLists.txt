@@ -117,6 +117,7 @@ set(phosphorshell_public_HDRS
     include/PhosphorShell/Variants.h
     include/PhosphorShell/Process.h
     include/PhosphorShell/PersistentProperties.h
+    include/PhosphorShell/QmlRegistration.h
     include/PhosphorShell/Environment.h
     include/PhosphorShell/FileView.h
     include/PhosphorShell/FloatingWindow.h
@@ -266,7 +267,7 @@ set_target_properties(PhosphorShell PROPERTIES
 )
 
 # ═══════════════════════════════════════════════════════════════════════════════
-# QML module, STATIC (in-tree linkable)
+# QML module, STATIC
 # ═══════════════════════════════════════════════════════════════════════════════
 #
 # First QML-side surface from phosphor-shell. URI Phosphor.Shell. Hosts
@@ -340,11 +341,18 @@ phosphor_install_devel(EXPORT PhosphorShellTargets
     DESTINATION ${KDE_INSTALL_LIBDIR}/cmake/PhosphorShell
 )
 
+# The STATIC QML module PhosphorShellQml and its plugin, in the export set of
+# the C++ core, so a program that links the installed package links the same
+# static plugin as a program that adds the tree.
+phosphor_install_static_qml_module(PhosphorShellQml EXPORT PhosphorShellTargets)
+
 include(CMakePackageConfigHelpers)
+phosphor_static_qml_import_dir(PHOSPHOR_STATIC_QML_IMPORT_DIR)
 configure_package_config_file(
     "${CMAKE_CURRENT_SOURCE_DIR}/PhosphorShellConfig.cmake.in"
     "${CMAKE_CURRENT_BINARY_DIR}/PhosphorShellConfig.cmake"
     INSTALL_DESTINATION ${KDE_INSTALL_LIBDIR}/cmake/PhosphorShell
+    PATH_VARS PHOSPHOR_STATIC_QML_IMPORT_DIR
 )
 write_basic_package_version_file(
     "${CMAKE_CURRENT_BINARY_DIR}/PhosphorShellConfigVersion.cmake"

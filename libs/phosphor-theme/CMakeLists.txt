@@ -138,7 +138,7 @@ set_target_properties(PhosphorTheme PROPERTIES
 )
 
 # ═══════════════════════════════════════════════════════════════════════════════
-# QML module, STATIC (in-tree linkable)
+# QML module, STATIC
 # ═══════════════════════════════════════════════════════════════════════════════
 #
 # C++ side: PaletteStore is registered as a QML singleton so QML files can
@@ -342,11 +342,18 @@ phosphor_install_devel(EXPORT PhosphorThemeTargets
     DESTINATION ${KDE_INSTALL_LIBDIR}/cmake/PhosphorTheme
 )
 
+# The STATIC QML module PhosphorThemeQml and its plugin, in the export set of
+# the C++ core, so a program that links the installed package links the same
+# static plugin as a program that adds the tree.
+phosphor_install_static_qml_module(PhosphorThemeQml EXPORT PhosphorThemeTargets)
+
 include(CMakePackageConfigHelpers)
+phosphor_static_qml_import_dir(PHOSPHOR_STATIC_QML_IMPORT_DIR)
 configure_package_config_file(
     "${CMAKE_CURRENT_SOURCE_DIR}/PhosphorThemeConfig.cmake.in"
     "${CMAKE_CURRENT_BINARY_DIR}/PhosphorThemeConfig.cmake"
     INSTALL_DESTINATION ${KDE_INSTALL_LIBDIR}/cmake/PhosphorTheme
+    PATH_VARS PHOSPHOR_STATIC_QML_IMPORT_DIR
 )
 write_basic_package_version_file(
     "${CMAKE_CURRENT_BINARY_DIR}/PhosphorThemeConfigVersion.cmake"

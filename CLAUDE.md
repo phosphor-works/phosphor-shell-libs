@@ -36,7 +36,14 @@ tree builds on phosphor-libs and nothing else of the suite.
   macro comes from `BASE_NAME PHOSPHORSHELLLAUNCHER`. Copy a neighbor's block when you add a library.
 - A QML module is a STATIC `<Namespace>Qml` target (alias `<Namespace>::<Namespace>Qml`) with QML in
   `libs/<name>/qml/Phosphor/<Module>/`. The surfaces (`phosphor-shell-bar` and the other `phosphor-shell-*`
-  surface libraries) are QML modules only, with no shared library and no install rules.
+  surface libraries) are QML modules only, with no shared library.
+- Every STATIC QML module is installed and exported with its plugin, as in phosphor-libs
+  (`phosphor_install_static_qml_module()`): in the export set of its library's package, or for a surface in a
+  package of its own, which `phosphor_shell_libs_install_qml_package()` (`cmake/PhosphorShellLibsQml.cmake`)
+  writes. Each package config makes the Qt name of the plugin (`PhosphorShellBarQmlplugin`) an alias, so a consumer
+  links the same names as with the tree. A new module gets the same rules, and its package config finds what the
+  module links. The test `phosphor_shell_libs_static_qml_install` (`tests/static-qml-install/`) builds a program
+  against an install of the tree.
 - `examples/` holds demos and command-line acceptance harnesses. The Nix flake strips it from its source tree. Its
   files are `GPL-3.0-or-later`.
 - `cmake/PhosphorShellLibsDependencies.cmake` pins phosphor-libs. `nix/package.nix` repeats that pin.
@@ -100,8 +107,8 @@ that moves in from an app or an example is a relicense (see the conventions).
 - Put a module the QML needs under `DEPENDENCIES`, not `IMPORTS`. An `IMPORTS` entry injects that module's
   unqualified names into every file, and Kirigami's `Theme` then shadows the `Phosphor.Theme` singleton.
 - Colors, motion and state layers come from `Phosphor.Theme` (`Theme`, `Tokens`, `Motion`, `StateLayer`).
-- Only `phosphor-theme` also builds an installed plugin (`PhosphorThemeQmlShared`, option
-  `PHOSPHOR_THEME_QML_INSTALL`, default ON). The other modules are STATIC and link into the app.
+- Only `phosphor-theme` also builds a SHARED plugin, which a program loads at run time (`PhosphorThemeQmlShared`,
+  option `PHOSPHOR_THEME_QML_INSTALL`, default ON). The other modules are STATIC only and link into the app.
 
 ## Other repositories
 
@@ -115,8 +122,10 @@ that moves in from an app or an example is a relicense (see the conventions).
 - After a change merges here, move Lambent's pin (VERSION, URL, FILE and SHA256 together, in its dependencies file and
   `packaging/nix/package.nix`). When this tree needs a newer phosphor-libs, move this repository's pin and Lambent's
   phosphor-libs pin together.
-- Lambent links each STATIC module with its generated plugin target (`PhosphorShellBarQml` and
-  `PhosphorShellBarQmlplugin`). A new module needs both in the app.
+- Lambent links each STATIC module with its generated plugin target (`PhosphorShellBar::PhosphorShellBarQml` and
+  `PhosphorShellBarQmlplugin`). A new module needs both in the app. Lambent's Nix package builds this tree as a
+  derivation of its own and links the installed packages (`PHOSPHOR_SHELL_LIBS_INSTALLED`), so a new package also
+  goes into `LAMBENT_SHELL_LIBS_PACKAGES` there.
 
 ### As a subproject
 

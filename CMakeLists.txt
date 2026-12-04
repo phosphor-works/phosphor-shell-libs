@@ -159,6 +159,10 @@ phosphor_shell_libs_add_phosphor_libs()
 # phosphor-libs, reachable by name from here on.
 list(APPEND CMAKE_MODULE_PATH "${PHOSPHOR_LIBS_CMAKE_DIR}")
 
+# The install rules of the surface libraries, which are a STATIC QML module
+# each. They call the install functions of phosphor-libs.
+include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/PhosphorShellLibsQml.cmake")
+
 # ═══════════════════════════════════════════════════════════════════════════════
 # Libraries
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -199,6 +203,12 @@ add_subdirectory(libs/phosphor-service-clipboard)     # Wayland clipboard histor
 add_subdirectory(libs/phosphor-service-lock)          # PAM auth + ext-session-lock-v1 coordination
 add_subdirectory(libs/phosphor-service-session)       # logind session/power actions + inhibitors
 add_subdirectory(libs/phosphor-service-nightlight)    # night light over wlr-gamma-control (compositor-neutral)
+
+# A program outside the tree that links the installed STATIC QML modules, built
+# against an install of this build.
+if(PHOSPHOR_SHELL_LIBS_TESTS)
+    add_subdirectory(tests/static-qml-install)
+endif()
 
 # Example demos and CLI acceptance harnesses are not part of the installed
 # product, and no test uses them. They are built only when asked for, so CI
