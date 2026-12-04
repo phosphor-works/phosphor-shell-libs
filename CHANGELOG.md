@@ -10,6 +10,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-04
+
 ### Added
 
 - The STATIC QML modules are installed and exported with their plugins, as in phosphor-libs 0.2.0. A program that
@@ -46,5 +48,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The
 
 The first release. It has 28 libraries: `phosphor-popout`, `phosphor-service-bluetooth`, `phosphor-service-brightness`, `phosphor-service-clipboard`, `phosphor-service-icontheme`, `phosphor-service-lock`, `phosphor-service-mpris`, `phosphor-service-network`, `phosphor-service-nightlight`, `phosphor-service-notifications`, `phosphor-service-pipewire`, `phosphor-service-polkit`, `phosphor-service-session`, `phosphor-service-sni`, `phosphor-service-upower`, `phosphor-shell-bar`, `phosphor-shell-control-center`, `phosphor-shell-dashboard`, `phosphor-shell-launcher`, `phosphor-shell-lock`, `phosphor-shell-notifications`, `phosphor-shell-osd`, `phosphor-shell-picker`, `phosphor-shell-polkit`, `phosphor-shell-power`, `phosphor-shell-widgets`, `phosphor-shell`, `phosphor-theme`. The tag `v0.1.0` is commit `5bfa3764`, which Lambent pins.
 
-[Unreleased]: https://github.com/phosphor-works/phosphor-shell-libs/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/phosphor-works/phosphor-shell-libs/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/phosphor-works/phosphor-shell-libs/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/phosphor-works/phosphor-shell-libs/releases/tag/v0.1.0
