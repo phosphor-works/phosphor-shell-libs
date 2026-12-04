@@ -5,16 +5,29 @@
 
 include(CMakeFindDependencyMacro)
 
-# The installed package exposes the C++ core
-# (PhosphorShellLauncher::PhosphorShellLauncher). Its public headers name
-# PhosphorRegistry types (ILauncherProvider and friends), so PhosphorRegistry
-# is a PUBLIC link dependency consumers need transitively. Qt6::Gui is a
-# PRIVATE dependency of the library and is deliberately absent here.
-find_dependency(Qt6 @PHOSPHORSHELLLAUNCHER_QT_MIN@ COMPONENTS Core)
+# The C++ core (PhosphorShellLauncher::PhosphorShellLauncher). Its public
+# headers name PhosphorRegistry types (ILauncherProvider and friends), so
+# PhosphorRegistry is a PUBLIC link dependency consumers need transitively.
+# The STATIC QML module also links Gui, Qml, Quick, Kirigami and the QML
+# modules of PhosphorTheme and PhosphorShellWidgets.
+find_dependency(Qt6 @PHOSPHORSHELLLAUNCHER_QT_MIN@ COMPONENTS Core Gui Qml Quick)
 if(NOT TARGET PhosphorRegistry::PhosphorRegistry)
     find_dependency(PhosphorRegistry)
 endif()
+find_dependency(KF6Kirigami)
+find_dependency(PhosphorTheme)
+find_dependency(PhosphorShellWidgets)
 
 include("${CMAKE_CURRENT_LIST_DIR}/PhosphorShellLauncherTargets.cmake")
+
+# The STATIC QML module Phosphor.Launcher: link
+# PhosphorShellLauncher::PhosphorShellLauncherQml and its plugin.
+# The plugin also has the name that Qt gave it, which the module's qmldir names
+# as its link target, so qt_import_qml_plugins() links it too. That needs the
+# import directory of the static modules in the program's QT_QML_IMPORT_PATH.
+if(NOT TARGET PhosphorShellLauncherQmlplugin)
+    add_library(PhosphorShellLauncherQmlplugin ALIAS PhosphorShellLauncher::PhosphorShellLauncherQmlplugin)
+endif()
+set(PhosphorShellLauncher_STATIC_QML_IMPORT_PATH "@PACKAGE_PHOSPHOR_STATIC_QML_IMPORT_DIR@")
 
 check_required_components(PhosphorShellLauncher)

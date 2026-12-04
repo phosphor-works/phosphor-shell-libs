@@ -58,7 +58,7 @@ endif()
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
 # ═══════════════════════════════════════════════════════════════════════════════
-# QML module, STATIC (in-tree linkable)
+# QML module, STATIC
 # ═══════════════════════════════════════════════════════════════════════════════
 
 set(_phosphor_lock_qml_files
@@ -122,6 +122,7 @@ add_library(PhosphorShellLock::PhosphorShellLockQml ALIAS PhosphorShellLockQml)
 target_include_directories(PhosphorShellLockQml
     PUBLIC
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+        $<INSTALL_INTERFACE:${KDE_INSTALL_INCLUDEDIR}>
     PRIVATE
         # Qt 6.10+ qmltyperegistrar emits basename #includes in the generated
         # *_qmltyperegistrations.cpp; the header subdirectory must be on the path.
@@ -160,8 +161,28 @@ if(TARGET PhosphorThemeQmlplugin)
     target_link_libraries(PhosphorShellLockQml PUBLIC PhosphorThemeQmlplugin)
 endif()
 
-# No install rules: PhosphorShellLockQml is a STATIC, in-tree-only QML
-# module (like PhosphorShellOsdQml). It is linked directly by the shell.
+# ═══════════════════════════════════════════════════════════════════════════════
+# Install
+# ═══════════════════════════════════════════════════════════════════════════════
+#
+# The STATIC QML module and its plugin, in a package of their own, so a program
+# that links an installed phosphor-shell-libs links the same static plugin as
+# a program that adds the tree. The package config finds what the module
+# links (cmake/PhosphorShellLibsQml.cmake).
+
+phosphor_install_devel(FILES
+    include/PhosphorShellLock/LockKeyboard.h
+    include/PhosphorShellLock/LockSurfaceWindow.h
+    DESTINATION ${KDE_INSTALL_INCLUDEDIR}/PhosphorShellLock
+)
+
+phosphor_shell_libs_install_qml_package(PhosphorShellLockQml
+    PACKAGE PhosphorShellLock
+    VERSION ${PHOSPHORSHELLLOCK_VERSION}
+    QT_COMPONENTS Core Gui Qml Quick WaylandClient
+    PACKAGES KF6Kirigami PhosphorWayland PhosphorTheme PhosphorShellWidgets
+    PKG_CONFIG XKBCOMMON=xkbcommon
+)
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # Tests

@@ -123,7 +123,21 @@ endif()
 # registered imperatively at runtime by the shell process, not by a QML
 # module, so it is deliberately not declared or linked here.
 
-# No install rules: STATIC, in-tree-only QML module linked by the shell binary.
+# ═══════════════════════════════════════════════════════════════════════════════
+# Install
+# ═══════════════════════════════════════════════════════════════════════════════
+#
+# The STATIC QML module and its plugin, in a package of their own, so a program
+# that links an installed phosphor-shell-libs links the same static plugin as
+# a program that adds the tree. The package config finds what the module
+# links (cmake/PhosphorShellLibsQml.cmake).
+
+phosphor_shell_libs_install_qml_package(PhosphorShellPowerQml
+    PACKAGE PhosphorShellPower
+    VERSION ${PHOSPHORSHELLPOWER_VERSION}
+    QT_COMPONENTS Core Gui Qml Quick
+    PACKAGES KF6Kirigami PhosphorTheme PhosphorShellWidgets
+)
 
 if(CMAKE_PROJECT_NAME STREQUAL "PhosphorShellPower" OR PHOSPHOR_SHELL_LIBS_TESTS)
     enable_testing()

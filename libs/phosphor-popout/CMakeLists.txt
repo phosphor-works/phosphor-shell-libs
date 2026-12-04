@@ -128,7 +128,7 @@ set_target_properties(PhosphorPopout PROPERTIES
 )
 
 # ═══════════════════════════════════════════════════════════════════════════════
-# QML module, STATIC (in-tree linkable)
+# QML module, STATIC
 # ═══════════════════════════════════════════════════════════════════════════════
 #
 # C++ side: PopoutController carries QML_ELEMENT so QML callers can
@@ -268,11 +268,18 @@ phosphor_install_devel(EXPORT PhosphorPopoutTargets
     DESTINATION ${KDE_INSTALL_LIBDIR}/cmake/PhosphorPopout
 )
 
+# The STATIC QML module PhosphorPopoutQml and its plugin, in the export set of
+# the C++ core, so a program that links the installed package links the same
+# static plugin as a program that adds the tree.
+phosphor_install_static_qml_module(PhosphorPopoutQml EXPORT PhosphorPopoutTargets)
+
 include(CMakePackageConfigHelpers)
+phosphor_static_qml_import_dir(PHOSPHOR_STATIC_QML_IMPORT_DIR)
 configure_package_config_file(
     "${CMAKE_CURRENT_SOURCE_DIR}/PhosphorPopoutConfig.cmake.in"
     "${CMAKE_CURRENT_BINARY_DIR}/PhosphorPopoutConfig.cmake"
     INSTALL_DESTINATION ${KDE_INSTALL_LIBDIR}/cmake/PhosphorPopout
+    PATH_VARS PHOSPHOR_STATIC_QML_IMPORT_DIR
 )
 write_basic_package_version_file(
     "${CMAKE_CURRENT_BINARY_DIR}/PhosphorPopoutConfigVersion.cmake"

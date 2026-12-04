@@ -59,7 +59,7 @@ endif()
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
 # ═══════════════════════════════════════════════════════════════════════════════
-# QML module, STATIC (in-tree linkable)
+# QML module, STATIC
 # ═══════════════════════════════════════════════════════════════════════════════
 #
 # The visual atoms are QML; AudioSpectrum owns their shared CAVA subscription.
@@ -190,14 +190,21 @@ target_link_libraries(PhosphorShellWidgetsQml
 # silently ignored on STATIC. Don't set them so the property surface
 # matches what the target actually carries.
 
-# No install rules: PhosphorShellWidgetsQml is a STATIC, in-tree-only QML
-# module (like PhosphorPopout's PhosphorPopoutQml). It is linked directly
-# by the bundled shell and the kitchen-sink demo, so it never deploys as a
-# standalone artifact; its runtime registration rides in whatever binary
-# links it. There is no C++ core library to install either (the atoms are
-# pure QML). Installing the static module would also drag its Qt-generated
-# resource targets + the PhosphorTheme targets it links into an export
-# set they don't belong to. Nothing installs the module on its own.
+# ═══════════════════════════════════════════════════════════════════════════════
+# Install
+# ═══════════════════════════════════════════════════════════════════════════════
+#
+# The STATIC QML module and its plugin, in a package of their own, so a program
+# that links an installed phosphor-shell-libs links the same static plugin as
+# a program that adds the tree. The package config finds what the module
+# links (cmake/PhosphorShellLibsQml.cmake).
+
+phosphor_shell_libs_install_qml_package(PhosphorShellWidgetsQml
+    PACKAGE PhosphorShellWidgets
+    VERSION ${PHOSPHORSHELLWIDGETS_VERSION}
+    QT_COMPONENTS Core Gui Qml Quick QuickShapes
+    PACKAGES PhosphorAudio PhosphorAnimation PhosphorTheme
+)
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # Tests

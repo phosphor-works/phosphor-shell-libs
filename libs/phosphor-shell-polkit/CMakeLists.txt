@@ -37,7 +37,7 @@ endif()
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
 # ═══════════════════════════════════════════════════════════════════════════════
-# QML module, STATIC (in-tree linkable)
+# QML module, STATIC
 # ═══════════════════════════════════════════════════════════════════════════════
 
 set(_phosphor_polkit_qml_files
@@ -103,8 +103,21 @@ if(TARGET PhosphorThemeQmlplugin)
     target_link_libraries(PhosphorShellPolkitQml PUBLIC PhosphorThemeQmlplugin)
 endif()
 
-# No install rules for the STATIC QML module, matching the sibling shell
-# surfaces: it rides in whatever binary links it.
+# ═══════════════════════════════════════════════════════════════════════════════
+# Install
+# ═══════════════════════════════════════════════════════════════════════════════
+#
+# The STATIC QML module and its plugin, in a package of their own, so a program
+# that links an installed phosphor-shell-libs links the same static plugin as
+# a program that adds the tree. The package config finds what the module
+# links (cmake/PhosphorShellLibsQml.cmake).
+
+phosphor_shell_libs_install_qml_package(PhosphorShellPolkitQml
+    PACKAGE PhosphorShellPolkit
+    VERSION ${PHOSPHORSHELLPOLKIT_VERSION}
+    QT_COMPONENTS Core Gui Qml Quick QuickControls2
+    PACKAGES PhosphorTheme PhosphorShellWidgets
+)
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # Tests

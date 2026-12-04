@@ -60,7 +60,7 @@ endif()
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
 # ═══════════════════════════════════════════════════════════════════════════════
-# QML module, STATIC (in-tree linkable)
+# QML module, STATIC
 # ═══════════════════════════════════════════════════════════════════════════════
 
 set(_phosphor_control_center_qml_files
@@ -143,9 +143,21 @@ if(TARGET PhosphorThemeQmlplugin)
     target_link_libraries(PhosphorShellControlCenterQml PUBLIC PhosphorThemeQmlplugin)
 endif()
 
-# No install rules: PhosphorShellControlCenterQml is a STATIC, in-tree-only
-# QML module (like PhosphorShellOsdQml / PhosphorShellWidgetsQml). It is
-# linked directly by the shell. Nothing installs the module on its own.
+# ═══════════════════════════════════════════════════════════════════════════════
+# Install
+# ═══════════════════════════════════════════════════════════════════════════════
+#
+# The STATIC QML module and its plugin, in a package of their own, so a program
+# that links an installed phosphor-shell-libs links the same static plugin as
+# a program that adds the tree. The package config finds what the module
+# links (cmake/PhosphorShellLibsQml.cmake).
+
+phosphor_shell_libs_install_qml_package(PhosphorShellControlCenterQml
+    PACKAGE PhosphorShellControlCenter
+    VERSION ${PHOSPHORSHELLCONTROLCENTER_VERSION}
+    QT_COMPONENTS Core Gui Qml Quick
+    PACKAGES KF6Kirigami PhosphorTheme PhosphorShellWidgets
+)
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # Tests

@@ -12,6 +12,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The
 
 ### Added
 
+- The STATIC QML modules are installed and exported with their plugins, as in phosphor-libs 0.2.0. A program that
+  links an installed phosphor-shell-libs links `<Package>::<Package>Qml` and `<Package>Qmlplugin`, as with the tree.
+  The surface libraries, which had no install rules, each install a package of their own (`PhosphorShellBar`,
+  `PhosphorShellWidgets` and the others), with the headers of `phosphor-shell-lock` and `phosphor-shell-picker`. The
+  qmldir files are in `<libdir>/phosphor-libs/qml`, and `<Package>_STATIC_QML_IMPORT_PATH` names that directory for
+  `qt_import_qml_plugins()`.
 - An app can embed the libraries (phosphor-libs' `PHOSPHOR_EMBED_APP`): the install then holds only the shared
   libraries that the app's programs link, in the app's own directory. Every install rule goes through the functions of
   phosphor-libs' `cmake/PhosphorSuite.cmake`.
@@ -21,6 +27,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The
 
 ### Changed
 
+- The libraries build against phosphor-libs 0.2.0 (commit `f07072a3`), whose phosphor-ipc API changed.
 - The Light preset of the picker sets every Material 3 role. Before, a role that it left out kept the value of the
   palette that was active before it.
 - A palette can hold 96 tokens. The limit was 48, which is less than the 50 roles of a matugen palette.
@@ -29,6 +36,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The
 - The clipboard history service watches the clipboard through `ext-data-control-v1` when the compositor has it
   (phosphor-libs `bcad89a2`), and through `wlr-data-control` only when it does not. On KWin, which has only the ext
   protocol, clipboard history now works.
+
+### Fixed
+
+- `phosphor-shell` installs `PhosphorShell/QmlRegistration.h`, which declares `registerQmlTypes()`. A program that
+  linked the installed library could not register the `Phosphor.Shell` types.
 
 ## [0.1.0] - 2026-11-26
 

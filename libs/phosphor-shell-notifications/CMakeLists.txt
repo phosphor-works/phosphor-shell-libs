@@ -41,7 +41,7 @@ endif()
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
 # ═══════════════════════════════════════════════════════════════════════════════
-# QML module, STATIC (in-tree linkable)
+# QML module, STATIC
 # ═══════════════════════════════════════════════════════════════════════════════
 
 set(_phosphor_notifications_qml_files
@@ -106,9 +106,21 @@ endif()
 if(TARGET PhosphorThemeQmlplugin)
     target_link_libraries(PhosphorShellNotificationsQml PUBLIC PhosphorThemeQmlplugin)
 endif()
-# No install rules: STATIC, in-tree-only QML module (like the sibling
-# phosphor-shell-* QML modules). Linked directly by the shell and the
-# toast demo. Nothing installs the module on its own.
+# ═══════════════════════════════════════════════════════════════════════════════
+# Install
+# ═══════════════════════════════════════════════════════════════════════════════
+#
+# The STATIC QML module and its plugin, in a package of their own, so a program
+# that links an installed phosphor-shell-libs links the same static plugin as
+# a program that adds the tree. The package config finds what the module
+# links (cmake/PhosphorShellLibsQml.cmake).
+
+phosphor_shell_libs_install_qml_package(PhosphorShellNotificationsQml
+    PACKAGE PhosphorShellNotifications
+    VERSION ${PHOSPHORSHELLNOTIFICATIONS_VERSION}
+    QT_COMPONENTS Core Gui Qml Quick QuickShapes QuickControls2
+    PACKAGES PhosphorTheme PhosphorShellWidgets
+)
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # Tests
