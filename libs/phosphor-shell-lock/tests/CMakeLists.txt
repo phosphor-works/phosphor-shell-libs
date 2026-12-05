@@ -23,7 +23,7 @@ find_package(Qt6 6.6 REQUIRED COMPONENTS Core Gui Qml Quick QuickTest Test)
 # D-Bus cannot activate the INSTALLED daemon, which then holds the test's
 # stdout pipe open and hangs ctest after the test itself passed) plus a
 # per-target XDG sandbox (so nothing writes into the developer's real
-# ~/.config/plasmazones). EXISTS-guarded explicit path so a standalone
+# ~/.config). EXISTS-guarded explicit path so a standalone
 # configure of this library still generates.
 if(PHOSPHOR_LIBS_CMAKE_DIR AND EXISTS "${PHOSPHOR_LIBS_CMAKE_DIR}/PhosphorTestIsolation.cmake")
     include(${PHOSPHOR_LIBS_CMAKE_DIR}/PhosphorTestIsolation.cmake)

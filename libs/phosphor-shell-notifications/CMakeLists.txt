@@ -60,8 +60,9 @@ foreach(_qml_file IN LISTS _phosphor_notifications_qml_files)
     )
 endforeach()
 
-# Directory-scope suppression of -Wmissing-include-dirs. Full rationale:
-# plasmazones/src/shared/CMakeLists.txt.
+# Directory-scope suppression of -Wmissing-include-dirs. AUTOMOC does not create
+# <target>_autogen/include for a module with no Q_OBJECT source, and cc1plus
+# warns on that missing Qt-managed directory.
 set_property(DIRECTORY APPEND PROPERTY COMPILE_OPTIONS "-Wno-missing-include-dirs")
 
 qt_add_qml_module(PhosphorShellNotificationsQml

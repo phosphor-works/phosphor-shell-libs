@@ -3,7 +3,7 @@
 #
 # phosphor-osd-demo, the demo for the Phosphor.OSD
 # framework. An OSDHost overlay driven by in-window buttons and by
-# `lambentctl call osd.show <kind> <value>`. The four built-in OSDs are
+# an IPC client (`<app>ctl call osd.show <kind> <value>`). The four built-in OSDs are
 # supplied by OSDController's Registry<IOSDFactory>.
 
 find_package(Qt6 6.6 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 QuickShapes)
@@ -12,8 +12,9 @@ if(COMMAND qt_policy)
     qt_policy(SET QTP0001 NEW)
 endif()
 
-# Directory-scope suppression of -Wmissing-include-dirs. Full rationale:
-# plasmazones/src/shared/CMakeLists.txt.
+# Directory-scope suppression of -Wmissing-include-dirs. AUTOMOC does not create
+# <target>_autogen/include for a module with no Q_OBJECT source, and cc1plus
+# warns on that missing Qt-managed directory.
 set_property(DIRECTORY APPEND PROPERTY COMPILE_OPTIONS "-Wno-missing-include-dirs")
 
 qt_add_qml_module(phosphor_osd_demo_qml

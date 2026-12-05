@@ -4,8 +4,7 @@
 # PhosphorShellLauncher
 
 The launcher: a spotlight-style search over installed applications, open windows, clipboard history, arithmetic
-and shell commands. It follows Lambent's
-[visual identity](https://github.com/phosphor-works/Lambent/blob/main/docs/visual-identity.md).
+and shell commands. The singletons of `phosphor-theme` supply its look.
 
 ## Responsibility
 
