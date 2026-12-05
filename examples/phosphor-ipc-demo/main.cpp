@@ -2,13 +2,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // phosphor-ipc-demo. Acceptance harness for phosphor-libs/libs/phosphor-ipc and
-// lambentctl, or any other program of PhosphorIpcCli.
+// any program of PhosphorIpcCli, such as the control program of an app
+// (`<app>ctl` below).
 //
 // QGuiApplication + IpcRouter bound to a per-build socket path
 // (overridable via --socket / $PHOSPHOR_IPC_DEMO_SOCKET). The QML side
 // declares three IpcTargets (greet, count, set-value) that
-// `lambentctl call`, `lambentctl schema`, and
-// `lambentctl subscribe` exercise. Window shows registered
+// `<app>ctl call`, `<app>ctl schema`, and
+// `<app>ctl subscribe` exercise. Window shows registered
 // targets + most recent socket activity.
 
 #include "DemoController.h"

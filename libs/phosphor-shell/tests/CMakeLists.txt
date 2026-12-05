@@ -7,7 +7,7 @@ find_package(Qt6 6.10 REQUIRED COMPONENTS Test Qml Quick)
 # Shared test isolation: a private D-Bus session (so a test that touches D-Bus
 # cannot activate the INSTALLED daemon, which then holds the test's stdout pipe
 # open and hangs ctest after the test itself passed) plus a per-target XDG
-# sandbox (so nothing writes into the developer's real ~/.config/plasmazones).
+# sandbox (so nothing writes into the developer's real ~/.config).
 #
 # EXISTS-guarded explicit path, not a bare `include(PhosphorTestIsolation)`:
 # a bare module name resolves only through the root project's

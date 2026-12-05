@@ -69,7 +69,7 @@ foreach(_service IN LISTS _services)
     list(APPEND _service_targets ${_service}::${_service})
 endforeach()
 
-# Links each module and its plugin by name, as Lambent does.
+# Links each module and its plugin by name, as an app does.
 add_executable(static_qml_direct_link main.cpp)
 target_link_libraries(static_qml_direct_link PRIVATE Qt6::Quick ${_modules} ${_plugins} ${_service_targets})
 

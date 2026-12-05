@@ -22,7 +22,7 @@ fit each prompt.
 
 The Phosphor shell libraries: Qt 6, C++20 and QML. The theme and popout foundation, the `Phosphor.*` QML surfaces
 (bar, control center, launcher, OSD, notifications, lock, picker, dashboard, polkit, power) and the
-`phosphor-service-*` system service libraries a Wayland desktop shell is built from. Lambent is the consumer. The
+`phosphor-service-*` system service libraries a Wayland desktop shell is built from. A shell app consumes them. The
 tree builds on phosphor-libs and nothing else of the suite.
 
 ## Layout
@@ -70,7 +70,7 @@ flake.
 ### Layers
 
 - phosphor-libs is the only suite dependency. Nothing here links phosphor-engine-libs, phosphor-components or an
-  app, and no library code names Lambent. A setting or path that belongs to the app comes in from the app
+  app, and no tracked file names an app. A setting or path that belongs to the app comes in from the app
   (`phosphor-service-nightlight` takes its settings through setters).
 - Foundation: `phosphor-theme`, then `phosphor-popout`, then `phosphor-shell`, then `phosphor-shell-widgets`.
   The surfaces build on the theme and widgets (some also on `phosphor-shell`, Kirigami or phosphor-wayland).
@@ -78,10 +78,12 @@ flake.
   services: `phosphor-service-sni` and `phosphor-service-notifications` link it, so it configures first.
 - Services and surfaces do not link each other. The app connects a service to the surface that shows it.
 - Keep the `add_subdirectory` order in the root CMakeLists.txt in step with these links.
+- `tools/check-app-names.py` fails CI when a tracked file names an app. The release history in `CHANGELOG.md` is the
+  only exception. `workspace/tools/sync` writes the script, so change it in the workspace repository.
 
 ### Compositor neutrality
 
-The libraries assume no particular compositor, as Lambent's CLAUDE.md says for the shell. They use standard and
+The libraries assume no particular compositor. They use standard and
 wlroots-family Wayland protocols, and report a missing global as a normal state (`supported` or `available` false),
 never a crash.
 
@@ -114,18 +116,18 @@ that moves in from an app or an example is a relicense (see the conventions).
 
 ### How apps consume it
 
-- Lambent pins one commit in `cmake/LambentDependencies.cmake` and adds this tree with CPM after phosphor-libs. The
-  app's phosphor-libs pin is then the one in use: `phosphor_shell_libs_add_phosphor_libs()` sees `PhosphorIpc` and
+- An app pins one commit in its `cmake/<Project>Dependencies.cmake` and adds this tree with CPM after phosphor-libs.
+  The app's phosphor-libs pin is then the one in use: `phosphor_shell_libs_add_phosphor_libs()` sees `PhosphorIpc` and
   fetches nothing.
 - Build an app against a local checkout with `-DCPM_phosphor-shell-libs_SOURCE=<dir>`, or use the workspace
-  superbuild (`cmake --workflow --preset lambent` in `../workspace`), which sets that for every library.
-- After a change merges here, move Lambent's pin (VERSION, URL, FILE and SHA256 together, in its dependencies file and
-  `packaging/nix/package.nix`). When this tree needs a newer phosphor-libs, move this repository's pin and Lambent's
+  superbuild (the preset of the app in `../workspace`), which sets that for every library.
+- After a change merges here, move the pin of each app (VERSION, URL, FILE and SHA256 together, in its dependencies
+  file and its Nix recipe). When this tree needs a newer phosphor-libs, move this repository's pin and the app's
   phosphor-libs pin together.
-- Lambent links each STATIC module with its generated plugin target (`PhosphorShellBar::PhosphorShellBarQml` and
-  `PhosphorShellBarQmlplugin`). A new module needs both in the app. Lambent's Nix package builds this tree as a
+- An app links each STATIC module with its generated plugin target (`PhosphorShellBar::PhosphorShellBarQml` and
+  `PhosphorShellBarQmlplugin`). A new module needs both in the app. The Nix package of an app builds this tree as a
   derivation of its own and links the installed packages (`PHOSPHOR_SHELL_LIBS_INSTALLED`), so a new package also
-  goes into `LAMBENT_SHELL_LIBS_PACKAGES` there.
+  goes into the package list of that recipe.
 
 ### As a subproject
 
@@ -140,7 +142,7 @@ that moves in from an app or an example is a relicense (see the conventions).
   an `EXISTS` guard on that variable. Keep that form, not a relative path.
 - The top level calls `phosphor_share_test_pch()` once, for this tree's tests and phosphor-libs'. An app that adds
   this tree makes the same call itself.
-- A library's tests build when `BUILD_TESTING` is on, so Lambent's suite runs this tree's tests too.
+- A library's tests build when `BUILD_TESTING` is on, also in an app's tree.
 
 ## Where things are
 

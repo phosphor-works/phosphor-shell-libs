@@ -11,7 +11,7 @@
 #     every library here. phosphor-libs comes from the commit
 #     cmake/PhosphorShellLibsDependencies.cmake pins, fetched with CPM, or from
 #     a local checkout with -DCPM_phosphor-libs_SOURCE=<dir>.
-#   * As a subproject of an app. Lambent pins one commit of this repository
+#   * As a subproject of an app. The app pins one commit of this repository
 #     and adds it with CPM after phosphor-libs, so the app's phosphor-libs pin
 #     wins and this tree fetches nothing of its own. CPM's
 #     -DCPM_phosphor-shell-libs_SOURCE=<dir> builds a local checkout instead.
@@ -223,11 +223,11 @@ if(PHOSPHOR_SHELL_LIBS_BUILD_EXAMPLES AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/ex
 #   phosphor-popout-demo — popout arbitration harness (popout + theme).
 #   phosphor-registry-demo — in-process IBarWidgetFactory registration
 #                            (registry + theme).
-#   phosphor-ipc-demo    — three IpcTargets driven via lambentctl.
+#   phosphor-ipc-demo    — three IpcTargets driven by an IPC client.
 #   phosphor-widgets-kitchen-sink — every Phosphor.Widgets atom in its
 #                            enabled/disabled states (widgets + theme).
 #   phosphor-osd-demo — OSDHost overlay; the four built-in OSDs via
-#                            Registry<IOSDFactory>, driven by lambentctl.
+#                            Registry<IOSDFactory>, driven by an IPC client.
 #   phosphor-toast-demo — ToastHost overlay fed by a real NotificationServer
 #                            (notify-send) + buttons; DND exercises the rules seam.
 add_subdirectory(examples/phosphor-theme-demo)

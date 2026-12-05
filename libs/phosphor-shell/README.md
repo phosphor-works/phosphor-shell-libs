@@ -98,8 +98,7 @@ QML needs only one import:
 
 An app names its folder with `PhosphorPaths::setAppDirectoryName()` at the top of `main()`. `ShellLoader` and the
 wallpaper store read that name. The app names its surfaces with `ShellEngine::Deps::shellName`. Nothing here
-assumes a particular shell. [Lambent](https://github.com/phosphor-works/Lambent) is one, and its `shell/` tree is a
-working reference for consumers.
+assumes a particular shell.
 
 ## See also
 

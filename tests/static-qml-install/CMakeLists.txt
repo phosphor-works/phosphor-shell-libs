@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
 #
 # The STATIC QML modules of an installed phosphor-shell-libs, as a program that
-# links the installed tree uses them (the Nix package of Lambent does). The
+# links the installed tree uses them (the Nix package of an app does). The
 # test installs this build into a DESTDIR, then configures and builds
 # consumer/ against it with find_package, and runs both of its programs: one
 # links each module and its plugin, the other lets qt_import_qml_plugins() link

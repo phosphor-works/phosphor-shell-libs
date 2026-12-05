@@ -18,8 +18,7 @@ return means "unavailable in this environment" (no service, no hardware). It is 
 
 The built-in tiles are in this library, and they import `Phosphor.Service.*` modules. But the library **links** no
 service. The host process registers those modules before it loads QML, so they resolve at runtime. Each service
-has a hand-written `registerQmlTypes()`. Lambent's
-[`lambent/src/main.cpp`](https://github.com/phosphor-works/Lambent/blob/main/lambent/src/main.cpp) is an example.
+has a hand-written `registerQmlTypes()`, which the host calls in its `main()`.
 The service-bound widgets of the bar use the same arrangement. If a host registers only some services, the tiles
 for those services work and the other tiles are inert.
 
@@ -98,7 +97,7 @@ Like `OSDHost` and `ToastHost`, `ControlCenter` draws into the item that is its 
 shell decides how it appears:
 
 - As an engine-placed pane: a real toplevel that the placement engine positions, tethered to the chip of the bar
-  (see Lambent's [architecture](https://github.com/phosphor-works/Lambent/blob/main/docs/architecture.md)).
+  (the app supplies the placement engine).
 - Painted into the surface of the bar, as the floating fallback on an output with no placement engine.
 - In a standalone layer-shell popout that `PopoutController` opens.
 
