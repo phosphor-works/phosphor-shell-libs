@@ -250,7 +250,8 @@ target_link_libraries(PhosphorShell
         # xdg_popup.reposition directly. Qt's xdg-shell client plugin owns
         # the xdg_popup proxy lifecycle, but reposition is just a stateless
         # request on the same proxy — same approach quickshell uses
-        # (src/wayland/popupanchor.cpp). WaylandClient also brings
+        # (src/wayland/popupanchor.cpp). floatingwindow.cpp sets the app_id
+        # of one window, which no public API does. WaylandClient also brings
         # libwayland-client, which the ext-workspace-v1 client binds with.
         Qt6::WaylandClient
         Qt6::WaylandClientPrivate
