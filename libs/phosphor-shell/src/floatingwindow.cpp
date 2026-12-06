@@ -6,8 +6,8 @@
 #include <QLoggingCategory>
 #include <QQuickWindow>
 
-// Per-window app_id goes through Qt's shell-surface abstraction, the same
-// private layer popupwindow.cpp walks for xdg_popup.reposition.
+// Private Qt Wayland: Qt has no public API for the app_id of one window
+// (QGuiApplication::desktopFileName sets it for every window).
 #include <private/qwaylandshellsurface_p.h>
 #include <private/qwaylandwindow_p.h>
 
