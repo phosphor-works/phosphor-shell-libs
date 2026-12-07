@@ -10,8 +10,8 @@ project(PhosphorShellStaticQmlConsumer LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
-# The modules link Qt's private modules (QuickPrivate through
-# PhosphorAnimation), which warns about it.
+# Some modules link Qt's private modules (WaylandClientPrivate through
+# PhosphorShell), which warns about it.
 set(QT_NO_PRIVATE_MODULE_WARNING ON)
 
 find_package(Qt6 6.10 REQUIRED COMPONENTS Core Gui Qml Quick)
